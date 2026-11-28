@@ -30,8 +30,8 @@ return {
         local highlights = {
           -- the popup of the file tree (its help) on the sidebar colour, not the float one
           NvimTreeNormalFloat = { fg = p.fg0, bg = sidebar },
-          -- dropbar: a light band in the current window (like the active tab in tmux),
-          -- plain background in the others, so splits show where the cursor is
+          -- dropbar: a light band in the current window, plain background in the others,
+          -- so splits show where the cursor is
           WinBar = { fg = p.grey2, bg = p.bg1 },
           WinBarNC = { fg = p.grey2, bg = p.bg0 },
           -- breadcrumb separators: plain grey, not the italic of Comment they link to
