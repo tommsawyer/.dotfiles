@@ -6,64 +6,13 @@ gui:
   showNumstatInFilesView: true
   showDivergenceFromBaseBranch: arrowAndNumber
   showRandomTip: false
-  # dark unless LG_CONFIG_FILE adds light.yml (`theme light`, ~/.config/theme/env.sh); also what
-  # {{colorScheme}} passes to delta below
-  colorScheme: dark
-  darkTheme:
-    activeBorderColor:
-      - "#7DAEA3"
-      - "bold"
-    inactiveBorderColor:
-      - "#7C6F64"
-    searchingActiveBorderColor:
-      - "#E78A4E"
-      - "bold"
-    optionsTextColor:
-      - "#7DAEA3"
-    selectedLineBgColor:
-      - "#3C3836"
-    cherryPickedCommitFgColor:
-      - "#141617"
-    cherryPickedCommitBgColor:
-      - "#D3869B"
-    markedBaseCommitFgColor:
-      - "#141617"
-    markedBaseCommitBgColor:
-      - "#D8A657"
-    # the palette red (env.sh)
-    unstagedChangesColor:
-      - "#EA6962"
-    defaultFgColor:
-      - "#D4BE98"
-  # the same roles in the light palette; text on marked commits in the background, not bg_dim
-  lightTheme:
-    activeBorderColor:
-      - "#45707A"
-      - "bold"
-    inactiveBorderColor:
-      - "#A89984"
-    searchingActiveBorderColor:
-      - "#C35E0A"
-      - "bold"
-    optionsTextColor:
-      - "#45707A"
-    selectedLineBgColor:
-      - "#F2E5BC"
-    cherryPickedCommitFgColor:
-      - "#F9F5D7"
-    cherryPickedCommitBgColor:
-      - "#945E80"
-    markedBaseCommitFgColor:
-      - "#F9F5D7"
-    markedBaseCommitBgColor:
-      - "#B47109"
-    unstagedChangesColor:
-      - "#C14A4A"
-    defaultFgColor:
-      - "#654735"
+  # the theme and colorScheme (dark or light) are laid over this file by LG_CONFIG_FILE:
+  # theme-dark.yml or theme-light.yml next to it (~/.config/theme/env.sh), generated from the
+  # colours like every palette (files/theme/colours)
 
 git:
   diffRenderers:
+    # {{colorScheme}}: the --dark / --light of delta
     - type: stdinFilter
       command:
         delta --{{colorScheme}} --paging=never --width={{width}} --max-line-distance=0

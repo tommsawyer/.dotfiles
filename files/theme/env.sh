@@ -1,7 +1,8 @@
 # shellcheck shell=sh disable=SC2034 # thm_* are for the scripts that source this
 # The current theme, gruvbox-material (hard) dark or light: what `theme light|dark` wrote to
 # ~/.local/state/theme, dark without it. Sets its palette (thm_*, for the zsh prompt and the
-# fzf pickers) and exports what makes bat, delta, lazygit, fzf, tock and eza follow it.
+# fzf pickers; the colours themselves are in colours next to this file) and exports what makes
+# bat, delta, lazygit, fzf, tock and eza follow it.
 # Sourced by zshrc (again at a prompt after a switch), the tmux pickers and `theme`, which also
 # copies the exports into the tmux environment for its popups.
 # Lives in ~/.config/theme (the whole folder is linked by `make symlinks`).
@@ -9,32 +10,18 @@
 THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme" 2>/dev/null || :)
 [ "$THEME" = light ] || THEME=dark
 
-# thm_scheme: the current one's name, the stem of the bat theme, the delta feature, the kitty
-# colours (files/kitty) and the zsh-patina theme. thm_cyan is the theme's aqua, its cyan in
-# the terminal
-if [ "$THEME" = light ]; then
-  thm_bg0="#F9F5D7" thm_bg3="#F2E5BC" thm_fg="#654735"
-  thm_grey="#A89984" thm_light_grey="#928374"
-  thm_blue="#45707A" thm_cyan="#4C7A5D" thm_yellow="#B47109" thm_purple="#945E80"
-  thm_green="#6C782E" thm_orange="#C35E0A" thm_red="#C14A4A"
-  thm_scheme=gruvbox-material-light thm_bookokrat="Gruvbox Material Light"
-  thm_tock_text="#4F3829" thm_tock_blue="#6A929A" thm_tock_red="#C87369"
-  export LG_CONFIG_FILE="$HOME/Library/Application Support/lazygit/config.yml,$HOME/Library/Application Support/lazygit/light.yml"
-else
-  thm_bg0="#1D2021" thm_bg3="#3C3836" thm_fg="#D4BE98"
-  thm_grey="#7C6F64" thm_light_grey="#928374"
-  thm_blue="#7DAEA3" thm_cyan="#89B482" thm_yellow="#D8A657" thm_purple="#D3869B"
-  thm_green="#A9B665" thm_orange="#E78A4E" thm_red="#EA6962"
-  thm_scheme=gruvbox-material-dark thm_bookokrat="Gruvbox Material Dark"
-  thm_tock_text=$thm_fg thm_tock_blue="#35756D" thm_tock_red="#B5453F"
-  unset LG_CONFIG_FILE
-fi
-# tock draws today / the selected day in its text colour on red / blue: fg on the palette's
-# accents is 1.4 - 1.7:1, so accents of its own, deeper in dark and softer in light, and a text
-# colour with ~3:1 both on them and on the background (above)
+# thm_*: the palette of the current one, from palette-dark.sh or palette-light.sh next to this
+# file, generated from the colours (theme/build writes them, like the palette of every tool).
+# thm_scheme is the current one's name: the stem of the bat theme, the delta feature, the kitty
+# colours (files/kitty) and the zsh-patina theme; thm_cyan is the theme's aqua, its cyan in the
+# terminal. Sourced by its ~/.config path: the Makefile sources this file as files/theme/env.sh
+# shellcheck source=files/theme/palette-dark.sh
+. "$HOME/.config/theme/palette-$THEME.sh"
 
 # bat: its --theme-light / --theme-dark (bat/config); delta: a feature of delta.gitconfig
 export THEME BAT_THEME="$THEME" DELTA_FEATURES="$thm_scheme"
+# lazygit: config.yml and over it the theme of the current one, generated too
+export LG_CONFIG_FILE="$HOME/Library/Application Support/lazygit/config.yml,$HOME/Library/Application Support/lazygit/theme-$THEME.yml"
 # ${thm_fg}:regular in braces: zsh reads $thm_fg:r as the :r modifier
 export FZF_DEFAULT_OPTS="--layout=reverse --info=inline-right --highlight-line \
   --color=fg:$thm_fg,bg:$thm_bg0,hl:$thm_blue,fg+:$thm_fg,bg+:$thm_bg3,hl+:$thm_cyan \

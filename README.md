@@ -88,4 +88,9 @@ downloaded on first launch.
 
 Configs live in [`files/`](files); the `Makefile` symlinks them by the
 `LINKS` list and holds the rest of the targets: `install`, `check`, `fmt`,
-`nvim-sync`, `clean`.
+`theme`, `nvim-sync`, `clean`.
+
+Outside nvim nothing holds a colour of its own: they are all in one table,
+[`files/theme/colours`](files/theme/colours), and `make theme` writes the
+palettes of the tools from it — kitty, tmux, lazygit, delta, bat, zsh-patina,
+bookokrat. `make check` fails when one is out of date.

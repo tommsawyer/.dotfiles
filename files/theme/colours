@@ -1,0 +1,57 @@
+# The colours of the whole setup, the gruvbox-material palette (hard), dark and light: the one
+# file with a colour in it. theme/build turns the table into what the tools take (kitty, tmux,
+# lazygit, delta, bat, zsh-patina, bookokrat, palette-dark.sh and palette-light.sh for the
+# shell, colours.lua for nvim), so after a change here: `make theme`. nvim paints with the
+# palette of its own theme, gruvbox-material.nvim, the same colours: `make check` compares them.
+#
+# A row is "name dark light # what it is for". A value is a colour, in lower case, or the name
+# of a row above it; one value stands for both.
+
+# the palette, as gruvbox-material.nvim names it
+bg_dim            #141617  #f3eac7  # the farthest background: status lines, sidebars
+bg0               #1d2021   #f9f5d7  # the background
+bg1               #282828   #f5edca
+bg3               #3c3836   #f2e5bc  # selection
+bg_visual_yellow  #473c29   #f9eabf
+bg_diff_blue      #0d3138   #e0e9d3
+fg0               #d4be98   #654735  # the text
+fg1               #ddc7a1   #4f3829
+grey0             #7c6f64   #a89984
+grey1             #928374            # comments, muted text
+red               #ea6962   #c14a4a
+orange            #e78a4e   #c35e0a
+yellow            #d8a657   #b47109
+green             #a9b665   #6c782e
+aqua              #89b482   #4c7a5d  # cyan in the terminal
+blue              #7daea3   #45707a
+purple            #d3869b   #945e80
+
+# the shell (env.sh, the zsh prompt, fzf, eza) and kitty
+fg          fg0
+grey        grey0          # borders, separators, punctuation
+light_grey  grey1          # muted text
+cyan        aqua
+black       bg_dim  #1d2021  # ANSI black in kitty: bg_dim in dark, as the bar; in light the dark theme's bg0, as before
+
+# tmux
+bar         bg_dim         # the status line
+bar_current bg1     bg0    # messages
+bg          bg0            # popups, the scrollbar track
+on_accent   bg0            # text on cyan / yellow
+text        fg0
+muted       grey1
+faint       grey0
+
+# lazygit: the text on cherry-picked and marked commits, bg_dim in dark and the background in
+# light, as before (everywhere else text on a colour is on_accent)
+marked_fg   bg_dim  bg0
+
+# bookokrat, base16: its base02, the selection in dark and the bar in light, as before
+base02      bg3     bg_dim
+
+# tock draws today / the selected day in its text colour on red / blue: fg on the palette's
+# accents is 1.4 - 1.7:1, so accents of its own, deeper in dark and softer in light, and a text
+# colour with ~3:1 both on them and on the background
+tock_blue   #35756d  #6a929a
+tock_red    #b5453f  #c87369
+tock_text   fg0      fg1
