@@ -114,7 +114,7 @@ _k8s_refresh() {
   fi
 }
 
-# gruvbox-material, dark or light (`theme`): palette for the prompt below, exports for bat, delta, fzf...
+# The theme, dark or light (`theme`): palette for the prompt below, exports for bat, delta, fzf...
 # Read again at a prompt after `theme` switched it, from this shell or another one
 source ~/.config/theme/env.sh
 _theme_sync() {
@@ -155,14 +155,14 @@ _prompt_precmd() {
     _prompt_right=()
     if (( ret )); then
       local sig; (( ret > 128 )) && sig=${signals[ret - 127]}
-      _prompt_right+="%F{$thm_red}✘ $ret${sig:+ $sig}%f"
+      _prompt_right+="%F{$thm_error}✘ $ret${sig:+ $sig}%f"
     fi
     local -F took=$(( EPOCHREALTIME - _prompt_start ))
-    (( took >= 0.5 )) && _prompt_duration $took && _prompt_right+="%F{$thm_yellow}$REPLY%f"
+    (( took >= 0.5 )) && _prompt_duration $took && _prompt_right+="%F{$thm_warning}$REPLY%f"
     unset _prompt_start
   fi
   right=($_prompt_right)
-  (( ${#jobstates} )) && right+="%F{$thm_blue}⚙ ${#jobstates}%f"
+  (( ${#jobstates} )) && right+="%F{$thm_primary}⚙ ${#jobstates}%f"
 
   # one git call for both; physical paths, so a link into a repo (~/.config/tmux) resolves too
   local -a git=(${(f)"$(command git rev-parse --show-toplevel --abbrev-ref HEAD 2>/dev/null)"})
@@ -178,24 +178,24 @@ _prompt_precmd() {
 
   [[ -n $SSH_CONNECTION ]] && dir="%n@%m:$dir"
 
-  _prompt_left="%F{$thm_blue}${dir//\%/%%}%f"
-  [[ -n $branch ]] && _prompt_left+=" %F{$thm_light_grey}${branch//\%/%%}%f"
+  _prompt_left="%F{$thm_primary}${dir//\%/%%}%f"
+  [[ -n $branch ]] && _prompt_left+=" %F{$thm_muted}${branch//\%/%%}%f"
   # lazy kubernetes segment: set up by _k8s_preexec, values by _k8s_refresh, gone in a fresh shell
   if [[ -n $_k8s_seen ]]; then
     _k8s_refresh
-    [[ -n $_k8s_ctx ]] && _prompt_left+=" %F{$thm_cyan} ${_k8s_ctx}${_k8s_ns:+/$_k8s_ns}%f"
+    [[ -n $_k8s_ctx ]] && _prompt_left+=" %F{$thm_info} ${_k8s_ctx}${_k8s_ns:+/$_k8s_ns}%f"
   fi
-  local c=$thm_purple; (( _prompt_ok )) || c=$thm_red
+  local c=$thm_secondary; (( _prompt_ok )) || c=$thm_error
   _prompt_char="%F{$c}❯%f"
   PROMPT="$_prompt_left $_prompt_char "
-  local sep=" %F{$thm_grey}·%f "
+  local sep=" %F{$thm_faint}·%f "
   RPROMPT=${(pj:$sep:)right}
 }
 
 # redraws the finished line with only the start time on the right, the left part stays put
 _prompt_collapse() {
   [[ $CONTEXT == start ]] || return 0
-  PROMPT="$_prompt_left $_prompt_char " RPROMPT="%F{$thm_grey}%D{%H:%M:%S}%f"
+  PROMPT="$_prompt_left $_prompt_char " RPROMPT="%F{$thm_faint}%D{%H:%M:%S}%f"
   zle .reset-prompt
 }
 
@@ -320,7 +320,8 @@ kubectl() {
 [ -f ~/.zshcustom ] && source ~/.zshcustom
 
 # fish-like highlighting of the typed line: a Rust daemon (Sublime grammars, <1ms) colors
-# commands, strings, options; missing commands red, existing paths underlined. The theme is
-# gruvbox-material, the same hex as nvim; `theme light|dark` swaps the file and restarts the daemon.
+# commands, strings, options; missing commands in the colour of an error, existing paths
+# underlined. The theme is generated from the colours (theme/colours), the syntax as in nvim;
+# `theme light|dark` swaps the file and restarts the daemon.
 # Runs last, after the ZLE widgets defined above
 eval "$($HOMEBREW_PREFIX/bin/zsh-patina activate)"

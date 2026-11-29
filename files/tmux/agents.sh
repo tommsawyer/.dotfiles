@@ -35,8 +35,8 @@ if [ "$1" = list ]; then
   # @agent_live: no shell in the pane, else claude has exited without SessionEnd (killed) and its
   # state is stale; @agent_task: the title without claude's status glyph (both in tmux.conf)
   tmux list-panes -a -F "#{@agent_state}	#{pane_id}	#{session_name}:#{window_index}	#{E:@agent_live}	#{E:@agent_task}	#{@agent_visited}" 2>/dev/null |
-    awk -F '\t' -v wait="$(thm_ansi "$thm_yellow")" -v working="$(thm_ansi "$thm_cyan")" \
-      -v done="$(thm_ansi "$thm_green")" -v other="$(thm_ansi "$thm_grey")" -v now="$(date +%s)" '
+    awk -F '\t' -v wait="$(thm_ansi "$thm_warning")" -v working="$(thm_ansi "$thm_info")" \
+      -v done="$(thm_ansi "$thm_success")" -v other="$(thm_ansi "$thm_faint")" -v now="$(date +%s)" '
       $1 == "" || !$4 { next }
       {
         if ($1 == "wait") { rank = 0; icon = wait "󰂞" }

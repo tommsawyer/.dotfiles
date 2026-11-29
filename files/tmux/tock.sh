@@ -27,7 +27,7 @@ if [ "$1" = list ]; then
   # project and description go first on their own, hidden: what enter works with; jq pads the
   # project by characters (awk would by bytes, a cyrillic one would break the columns)
   { tock current --json 2>/dev/null || echo null; tock last --json -n 30 2>/dev/null || echo null; } |
-    jq -rs --arg run "$(thm_ansi "$thm_yellow")" '
+    jq -rs --arg run "$(thm_ansi "$thm_accent")" '
       def pad: . + ([range(18 - length)] | map(" ") | join(""));
       def hm: split(":") | map(tonumber) | if .[0] > 0 then "\(.[0])h\(.[1] | tostring | if length < 2 then "0" + . else . end)m" else "\(.[1])m" end;
       (.[0] // []) as $cur | (.[1] // []) as $last

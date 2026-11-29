@@ -3,14 +3,14 @@
 -- its palette is its own theme's (lua/theme.lua, plugin/colorscheme.lua)
 return {
   dark = {
-    bg_dim = "#141617",
+    bar = "#141617",
     added_bg = "#2b3535",
     added_emph = "#3a4b48",
     removed_bg = "#3c2b2b",
     removed_emph = "#5b3635",
   },
   light = {
-    bg_dim = "#f3eac7",
+    bar = "#f3eac7",
     added_bg = "#dee1c9",
     added_emph = "#c3cdbb",
     removed_bg = "#f1dbc2",

@@ -1,10 +1,13 @@
 #!/bin/sh
 # The palettes of the tools from the table in colours, where the colours are: this writes the
 # files listed below, they are in the repo, so a fresh clone works without running it.
-#   build           writes them (make theme, which also rebuilds the cache of bat)
-#   build --check   writes nothing: says which of them are not what the table gives (make check)
+#   build           writes them (make theme, which also rebuilds the cache of bat, refreshes
+#                   what keeps a copy and gives what is open the colours)
+#   build --check   writes nothing: says which of them are not what the table gives, and which
+#                   thm_* a config names that is not a row of the table (make check)
 # In the texts below <#name> is the colour of the row, <-name> the same without its #.
-# POSIX sh and awk, nothing else.
+# Nothing here knows a theme: which colour goes where is the table's, this is only the formats
+# of the tools. POSIX sh and awk, nothing else.
 
 set -eu
 # The table is ASCII, and [0-9a-f] below is to mean that: in other locales the ranges of a
@@ -15,9 +18,9 @@ export LC_ALL
 # files/: also when started as ~/.config/theme/build, a link to this folder
 cd -P "$(dirname "$0")"
 files=$(cd .. && pwd)
-# the name of the two variants where the tools keep their own themes: the stem of the theme
-# files, the theme of bat, the feature of delta
-stem=gruvbox-material
+# the two variants where the tools keep their own themes: the stem of the theme files, the
+# theme of bat, the feature of delta
+stem=theme
 
 case ${1-} in
   '' | --check) CHECK=${1-} ;;
@@ -25,24 +28,11 @@ case ${1-} in
 esac
 
 tmp=$(mktemp -d) || exit
-trap 'rm -rf "$tmp"' EXIT
 text_out=$tmp/text
+# the one file in it goes by name: there is nothing else to take out with it
+trap 'rm -f "$text_out"; rmdir "$tmp"' EXIT
 
 die() { printf 'build: %s\n' "$*" >&2; exit 1; }
-
-# variant <dark | light>: scheme, what the theme files of the variant are called; how bookokrat
-# lists it among its themes; the uuid of the tmTheme the theme of bat comes from
-variant() {
-  scheme=$stem-$1
-  case $1 in
-    dark)
-      bookokrat='Gruvbox Material Dark' uuid=42A8C3F9-1C49-52C6-AA01-7182C1B1A63B
-      ;;
-    light)
-      bookokrat='Gruvbox Material Light' uuid=D1F648FA-3656-5FCB-BD4E-5F60E983F041
-      ;;
-  esac
-}
 
 is_colour() {
   case $1 in '#'[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) return 0 ;; esac
@@ -69,10 +59,13 @@ colour() {
 }
 
 # The table: a row a line, "name dark light # comment". A value is a colour or the name of a row
-# above it, one value stands for both. dark and light: its rows as " name=colour ...", in order
-dark='' light=''
+# above it, one value stands for both. dark and light: its rows as " name=colour ...", in order;
+# names: the names of its rows, a config names one as thm_<name>
+dark='' light='' names=''
 while read -r name a b _; do
   case $name in '' | '#'*) continue ;; esac
+  # the configs take a row as thm_<name>, tmux as @thm_<name>
+  case $name in *[!a-z0-9_]* | [0-9]*) die "colours: $name: a row is named in lower case letters, digits and _, not with a digit" ;; esac
   # one value stands for both: what follows it is the comment, which starts with #
   case $b in
     '') b=$a ;;
@@ -80,16 +73,19 @@ while read -r name a b _; do
   esac
   a=$(colour "$dark" "$a")
   b=$(colour "$light" "$b")
-  dark="$dark $name=$a" light="$light $name=$b"
+  dark="$dark $name=$a" light="$light $name=$b" names="$names $name"
 done <colours
 
-# of <dark | light>: rows, those of the variant
-of() {
-  case $1 in
-    dark) rows=$dark ;;
-    light) rows=$light ;;
-  esac
-}
+# The configs name rows of the table as thm_<name> and, in tmux, as @thm_<name>: one that is
+# not a row is simply empty there, and nothing would say so. thm_scheme and the functions thm_sgr
+# and thm_ansi are env.sh's own
+stale=0
+while read -r name; do
+  case $name in thm_ansi | thm_scheme | thm_sgr) continue ;; esac
+  case " $names " in *" ${name#thm_} "*) ;; *) echo "colours: no row for $name"; stale=$((stale + 1)) ;; esac
+done <<EOF
+$(grep -hoE '@?thm_[a-z0-9_]+' ../tmux/tmux.conf ../tmux/*.sh ../zshrc env.sh theme ../../Makefile | sed 's/^@//' | sort -u)
+EOF
 
 # mix <colour> <colour> <percent>: the first over the second at that strength → #rrggbb
 mix() {
@@ -107,13 +103,21 @@ mix() {
 # not in the table: they follow from it, the colour at 15% and 30% over the background
 # shades <the rows of a variant> → " added_bg=… added_emph=… removed_bg=… removed_emph=…"
 shades() {
-  bg=$(colour "$1" bg0) added=$(colour "$1" blue) removed=$(colour "$1" red)
+  bg=$(colour "$1" background) added=$(colour "$1" added) removed=$(colour "$1" removed)
   printf ' added_bg=%s added_emph=%s removed_bg=%s removed_emph=%s' \
     "$(mix "$added" "$bg" 15)" "$(mix "$added" "$bg" 30)" \
     "$(mix "$removed" "$bg" 15)" "$(mix "$removed" "$bg" 30)"
 }
 dark="$dark$(shades "$dark")"
 light="$light$(shades "$light")"
+
+# of <dark | light>: rows, those of the variant
+of() {
+  case $1 in
+    dark) rows=$dark ;;
+    light) rows=$light ;;
+  esac
+}
 
 # expand <dark | light>: the text on stdin with <#name> of the rows → the text with the colours
 expand() {
@@ -164,61 +168,58 @@ rule() {
   printf '      </dict>\n    </dict>\n'
 }
 
-stale=0
+# variant <dark | light>: scheme, what the theme files of the variant are called; the uuid of
+# the tmTheme the theme of bat comes from
+variant() {
+  scheme=$stem-$1
+  case $1 in
+    dark) uuid=42A8C3F9-1C49-52C6-AA01-7182C1B1A63B ;;
+    light) uuid=D1F648FA-3656-5FCB-BD4E-5F60E983F041 ;;
+  esac
+}
+
 for v in dark light; do
   variant "$v"
 
-  # the shell: env.sh sources the file of the current theme
-  part "$v" <<EOF
+  # the shell: env.sh sources the file of the current theme. Every row as thm_<name>
+  {
+    cat <<EOF
 # Generated by theme/build from theme/colours: change the colours there and run make theme.
-# The $v palette as thm_*: for env.sh, which sources the file of the current theme.
+# The $v palette, a row of the table as thm_<name>: for env.sh, which sources the file of the
+# current theme.
 # shellcheck shell=sh disable=SC2034
-thm_bg0="<#bg0>" thm_bg3="<#bg3>" thm_fg="<#fg>"
-thm_grey="<#grey>" thm_light_grey="<#light_grey>"
-thm_blue="<#blue>" thm_cyan="<#cyan>" thm_yellow="<#yellow>" thm_purple="<#purple>"
-thm_green="<#green>" thm_orange="<#orange>" thm_red="<#red>"
-thm_scheme=$scheme thm_bookokrat="$bookokrat"
-thm_tock_text="<#tock_text>" thm_tock_blue="<#tock_blue>" thm_tock_red="<#tock_red>"
+thm_scheme=$scheme
 EOF
+    for name in $names; do printf 'thm_%s="<#%s>"\n' "$name" "$name"; done
+  } | part "$v"
   save "theme/palette-$v.sh"
 
-  # tmux: tmux.conf sources the file of the current theme
-  part "$v" <<'EOF'
+  # tmux: tmux.conf sources the file of the current theme. Every row as @thm_<name>
+  {
+    cat <<'EOF'
 # Generated by theme/build from theme/colours: change the colours there and run make theme.
 # The palette for tmux.conf, which sources the file of the current theme (`theme light|dark`,
-# ~/.config/theme): its formats take the colours as #{@thm_*}, by role, as nvim paints them.
-# In lower case: styles are expanded as formats when drawn, and there #F is the window flags,
-# #D the pane id (yellow and purple begin with them in upper case)
-set -g @thm_bar "<#bar>"          # the status line
-set -g @thm_bar_current "<#bar_current>"  # messages
-set -g @thm_bg "<#bg>"           # popups, the scrollbar track
-set -g @thm_on_accent "<#on_accent>"    # text on cyan / yellow (session name, the current tab, selection)
-set -g @thm_text "<#text>"
-set -g @thm_muted "<#muted>"        # other tabs, the git branch
-set -g @thm_faint "<#faint>"        # borders, separators
-set -g @thm_blue "<#blue>"
-set -g @thm_cyan "<#aqua>"         # the theme's aqua
-set -g @thm_yellow "<#yellow>"
-set -g @thm_purple "<#purple>"       # the clock, a number as nvim's Number
-set -g @thm_green "<#green>"
-set -g @thm_red "<#red>"
+# ~/.config/theme): its formats take a row of the table as #{@thm_<name>}.
+# In lower case: styles are expanded as formats when drawn, and there #A to #Z are codes of their own
 EOF
+    for name in $names; do printf 'set -g @thm_%s "<#%s>"\n' "$name" "$name"; done
+  } | part "$v"
   save "tmux/theme-$v.conf"
 
   # kitty: kitty.conf includes the file of the current theme (theme.py), `theme` sends it to the
   # open windows
   part "$v" <<'EOF'
 # Generated by theme/build from theme/colours: change the colours there and run make theme.
-# The palette for kitty, the one of nvim's theme: the colours of the variant in the file name.
-# Black is bg_dim, white the foreground, the bright colours are the normal ones. White is the
-# foreground in light too, not the theme's cream bg5: what paints light text on the default
-# background (claude code) has to stay readable
-foreground <#fg0>
-background <#bg0>
-selection_foreground <#fg0>
-selection_background <#bg3>
-cursor <#fg0>
-cursor_text_color <#bg0>
+# The palette for kitty: the colours of the variant in the file name. Black is the row black,
+# white the text, the bright colours the normal ones. White is the text in light too, not the
+# theme's lightest background: what paints light text on the default background (claude code)
+# has to stay readable
+foreground <#text>
+background <#background>
+selection_foreground <#text>
+selection_background <#selection>
+cursor <#text>
+cursor_text_color <#background>
 url_color <#blue>
 
 color0  <#black>
@@ -227,16 +228,16 @@ color2  <#green>
 color3  <#yellow>
 color4  <#blue>
 color5  <#purple>
-color6  <#aqua>
-color7  <#fg0>
-color8  <#grey0>
+color6  <#cyan>
+color7  <#text>
+color8  <#faint>
 color9  <#red>
 color10 <#green>
 color11 <#yellow>
 color12 <#blue>
 color13 <#purple>
-color14 <#aqua>
-color15 <#fg0>
+color14 <#cyan>
+color15 <#text>
 EOF
   save "kitty/$scheme.conf"
 
@@ -249,30 +250,30 @@ gui:
   colorScheme: $v
   ${v}Theme:
     activeBorderColor:
-      - "<#blue>"
+      - "<#primary>"
       - "bold"
     inactiveBorderColor:
-      - "<#grey0>"
+      - "<#faint>"
     searchingActiveBorderColor:
       - "<#orange>"
       - "bold"
     optionsTextColor:
-      - "<#blue>"
+      - "<#primary>"
     selectedLineBgColor:
-      - "<#bg3>"
+      - "<#selection>"
     cherryPickedCommitFgColor:
       - "<#on_accent>"
     cherryPickedCommitBgColor:
-      - "<#purple>"
+      - "<#secondary>"
     markedBaseCommitFgColor:
       - "<#on_accent>"
     markedBaseCommitBgColor:
-      - "<#yellow>"
+      - "<#accent>"
     # the text of what has unstaged changes
     unstagedChangesColor:
-      - "<#red>"
+      - "<#error>"
     defaultFgColor:
-      - "<#fg0>"
+      - "<#text>"
 EOF
   save "lazygit/theme-$v.yml"
 
@@ -289,7 +290,7 @@ EOF
   <key>name</key>
   <string>$scheme</string>
   <key>semanticClass</key>
-  <string>theme.$v.$scheme</string>
+  <string>theme.$v.dotfiles</string>
   <key>settings</key>
   <array>
     <dict>
@@ -297,61 +298,59 @@ EOF
       <dict>
 EOF
   {
-    setting background bg0
-    setting caret fg0
-    setting findHighlight bg_visual_yellow
-    setting foreground fg0
-    setting gutterForeground grey0
-    setting invisibles grey0
-    setting lineHighlight bg1
-    setting selection bg3
-    setting selectionBorder bg_dim
+    setting background background
+    setting caret text
+    setting findHighlight bg_find
+    setting foreground text
+    setting gutterForeground faint
+    setting invisibles faint
+    setting lineHighlight bg_light
+    setting selection selection
+    setting selectionBorder bar
     printf '      </dict>\n    </dict>\n'
-    # what nvim paints in the same places: comments, strings, numbers and constants, keywords
-    # and storage red, operators orange, types yellow, functions green, the members of an
-    # object and the keys of JSON and YAML blue
-    rule 'Comment' comment grey1 italic
-    rule 'String' string aqua -
-    rule 'Number' constant.numeric purple -
-    rule 'Built-in constant' constant.language purple -
-    rule 'User-defined constant' 'constant.character, constant.other' fg0 -
-    rule 'Variable' variable fg0 ''
-    rule 'this / self' variable.language purple -
-    rule 'Object member' 'variable.other.readwrite.instance, variable.other.member' blue ''
-    rule 'String interpolation' 'constant.character.escaped, constant.character.escape, string source, string source.ruby' green ''
-    rule 'Keyword' keyword red -
-    rule 'Operator' keyword.operator orange -
-    rule 'Storage' storage red ''
-    rule 'Storage type' storage.type red -
-    rule 'Go type' storage.type.go yellow -
-    rule 'Class name' 'entity.name.class, entity.name.type' yellow -
-    rule 'Inherited class' entity.other.inherited-class yellow -
-    rule 'Function name' entity.name.function green ''
-    rule 'Function call' variable.function green -
-    rule 'Function argument' variable.parameter fg0 -
-    rule 'Tag name' entity.name.tag orange ''
-    rule 'Tag attribute' entity.other.attribute-name green ''
-    rule 'Library function' support.function green ''
-    rule 'Library constant' support.constant purple ''
-    rule 'Library class/type' 'support.type, support.class' yellow -
-    rule 'Library variable' support.other.variable purple -
-    rule 'Invalid' invalid red ''
-    rule 'Invalid deprecated' invalid.deprecated grey1 -
-    rule 'JSON String' 'meta.structure.dictionary.json string.quoted.double.json' blue -
+    # as the theme of nvim colours the same places: the syntax rows of the colours
+    rule 'Comment' comment comment italic
+    rule 'String' string string -
+    rule 'Number' constant.numeric number -
+    rule 'Built-in constant' constant.language constant -
+    rule 'User-defined constant' 'constant.character, constant.other' variable -
+    rule 'Variable' variable variable ''
+    rule 'this / self' variable.language constant -
+    rule 'Object member' 'variable.other.readwrite.instance, variable.other.member' member ''
+    rule 'String interpolation' 'constant.character.escaped, constant.character.escape, string source, string source.ruby' escape ''
+    rule 'Keyword' keyword keyword -
+    rule 'Operator' keyword.operator operator -
+    rule 'Storage' storage keyword ''
+    rule 'Storage type' storage.type keyword -
+    rule 'Go type' storage.type.go type -
+    rule 'Class name' 'entity.name.class, entity.name.type' type -
+    rule 'Inherited class' entity.other.inherited-class type -
+    rule 'Function name' entity.name.function function ''
+    rule 'Function call' variable.function function -
+    rule 'Function argument' variable.parameter variable -
+    rule 'Tag name' entity.name.tag tag ''
+    rule 'Tag attribute' entity.other.attribute-name attribute ''
+    rule 'Library function' support.function function ''
+    rule 'Library constant' support.constant constant ''
+    rule 'Library class/type' 'support.type, support.class' type -
+    rule 'Library variable' support.other.variable constant -
+    rule 'Invalid' invalid error ''
+    rule 'Invalid deprecated' invalid.deprecated comment -
+    rule 'JSON String' 'meta.structure.dictionary.json string.quoted.double.json' member -
     # diffs, as delta paints them
-    rule 'diff.header' 'meta.diff, meta.diff.header' blue -
+    rule 'diff.header' 'meta.diff, meta.diff.header' primary -
     rule 'diff.deleted' markup.deleted 'bg:removed_bg' -
     rule 'diff.inserted' markup.inserted 'bg:added_bg' -
-    rule 'diff.changed' markup.changed 'bg:bg_diff_blue' -
-    rule - 'constant.numeric.line-number.find-in-files - match' grey0 -
-    rule - entity.name.filename fg0 -
-    rule - message.error red -
-    rule '$ of a variable' punctuation.definition.variable blue -
-    rule 'JSON Structure' 'meta.structure.dictionary.json string.quoted.double.json' blue -
-    rule 'JSON String' 'meta.structure.dictionary.value.json string.quoted.double.json' aqua -
-    rule 'YAML key' entity.name.tag.yaml blue -
-    rule 'Escape Characters' constant.character.escape green -
-    rule 'Regular Expressions' string.regexp green -
+    rule 'diff.changed' markup.changed 'bg:bg_change' -
+    rule - 'constant.numeric.line-number.find-in-files - match' faint -
+    rule - entity.name.filename text -
+    rule - message.error error -
+    rule '$ of a variable' punctuation.definition.variable special -
+    rule 'JSON Structure' 'meta.structure.dictionary.json string.quoted.double.json' member -
+    rule 'JSON String' 'meta.structure.dictionary.value.json string.quoted.double.json' string -
+    rule 'YAML key' entity.name.tag.yaml member -
+    rule 'Escape Characters' constant.character.escape escape -
+    rule 'Regular Expressions' string.regexp escape -
   } | part "$v"
   text <<EOF
   </array>
@@ -365,78 +364,76 @@ EOF
   # zsh-patina: its config names the file of the current theme (`theme` seds it)
   part "$v" <<'EOF'
 # Generated by theme/build from theme/colours: change the colours there and run make theme.
-# The palette for zsh-patina, the same colours as nvim (gruvbox-material.nvim, treesitter):
-# those of the variant in the file name. Scope names are patina's (`zsh-patina list-scopes`,
-# `zsh-patina tokenize` shows them per token); of the keys here the most specific one is used.
-# The colours are what nvim paints in a zsh line: keywords red, operators orange, commands
-# green, strings aqua, numbers purple, comments grey (italic in nvim, but the ZLE has no
-# italics). Switched by `theme light|dark` (it seds config.toml and restarts the daemon);
-# linked into ~/.config/zsh-patina by make symlinks.
+# The theme for zsh-patina: the syntax rows of the colours, as the theme of nvim colours the
+# same in a zsh line. Scope names are patina's (`zsh-patina list-scopes`, `zsh-patina tokenize`
+# shows them per token); of the keys here the most specific one is used.
+# Switched by `theme light|dark` (it seds config.toml and restarts the daemon); linked into
+# ~/.config/zsh-patina by make symlinks.
 
 # comments, the # with them
-"comment" = "<#grey1>"
-"punctuation.definition.comment" = "<#grey1>"
+"comment" = "<#comment>"
+"punctuation.definition.comment" = "<#comment>"
 
-# strings with their quotes and escapes (@string is one colour for the whole node), regexes
-# green (@string.regexp)
-"string" = "<#aqua>"
-"punctuation.definition.string" = "<#aqua>"
-"constant.character.escape" = "<#aqua>"
-"keyword.operator.regexp" = "<#green>"
+# strings with their quotes and escapes (@string is one colour for the whole node), regexes as
+# the escapes (@string.regexp)
+"string" = "<#string>"
+"punctuation.definition.string" = "<#string>"
+"constant.character.escape" = "<#string>"
+"keyword.operator.regexp" = "<#escape>"
 
-# numbers purple; but the fd of a redirection (2 in 2>) is an operator in nvim, orange, and
-# !! and %1 plain words
-"constant" = "<#purple>"
-"constant.numeric.integer.decimal.file-descriptor" = "<#orange>"
-"constant.numeric.integer.decimal.job" = "<#fg0>"
-"punctuation.definition.variable.job" = "<#fg0>"
-"meta.group.expansion.history" = "<#fg0>"
+# constants and numbers; but the fd of a redirection (2 in 2>) is an operator in nvim, and !!
+# and %1 plain words
+"constant" = "<#constant>"
+"constant.numeric.integer.decimal.file-descriptor" = "<#operator>"
+"constant.numeric.integer.decimal.job" = "<#variable>"
+"punctuation.definition.variable.job" = "<#variable>"
+"meta.group.expansion.history" = "<#variable>"
 
-# commands green (@function.call), the keyword builtins (exec, command, [[, let) too
-# (@function.builtin); function names in definitions green
-"variable.function" = "<#green>"
-"keyword.builtin" = "<#green>"
-"entity.name.function" = "<#green>"
+# commands, and the keyword builtins too (exec, command, [[, let): both @function.call and
+# @function.builtin; function names in definitions as well
+"variable.function" = "<#function>"
+"keyword.builtin" = "<#function>"
+"entity.name.function" = "<#function>"
 # the [[ ]] of a test are punctuation in nvim, plain
-"support" = "<#fg0>"
+"support" = "<#variable>"
 
-# keywords (if, for, case, ..., local, export) red; the ( ) of a case item blue, as the other
-# brackets of an expansion in nvim
-"keyword" = "<#red>"
-"keyword.control.case.item" = "<#blue>"
-"storage" = "<#red>"
+# keywords (if, for, case, ..., local, export); the ( ) of a case item as the other brackets of
+# an expansion in nvim (@punctuation.special)
+"keyword" = "<#keyword>"
+"keyword.control.case.item" = "<#special>"
+"storage" = "<#keyword>"
 
-# operators orange (@operator): =, |, &&, redirections; but ; grey (@punctuation.delimiter)
-# and the # and : of ${#f}, ${u:f} yellow (@attribute.builtin)
-"keyword.operator" = "<#orange>"
-"keyword.operator.logical.continue" = "<#grey1>"
-"keyword.operator.arithmetic" = "<#yellow>"
-"keyword.operator.substring" = "<#yellow>"
-"punctuation.terminator" = "<#grey1>"
+# operators (@operator): =, |, &&, redirections; but ; as a delimiter (@punctuation.delimiter)
+# and the # and : of ${#f}, ${u:f} as @attribute.builtin
+"keyword.operator" = "<#operator>"
+"keyword.operator.logical.continue" = "<#delimiter>"
+"keyword.operator.arithmetic" = "<#modifier>"
+"keyword.operator.substring" = "<#modifier>"
+"punctuation.terminator" = "<#delimiter>"
 
-# variables: plain, the $ sigil and the ${ } braces blue (@punctuation.special), grouping
-# ( ) and [[ ]] plain (@punctuation.bracket)
-"variable.other" = "<#fg0>"
-"punctuation.definition.variable" = "<#blue>"
-"punctuation.section.expansion.parameter" = "<#blue>"
-"punctuation.section" = "<#fg0>"
-"punctuation.definition.compound" = "<#fg0>"
+# variables: plain, the $ sigil and the ${ } braces as @punctuation.special, grouping ( ) and
+# [[ ]] plain (@punctuation.bracket)
+"variable.other" = "<#variable>"
+"punctuation.definition.variable" = "<#special>"
+"punctuation.section.expansion.parameter" = "<#special>"
+"punctuation.section" = "<#variable>"
+"punctuation.definition.compound" = "<#variable>"
 
-# flags with their dash and plain word arguments fg (@variable.parameter)
-"variable.parameter" = "<#fg0>"
-"punctuation.definition.parameter" = "<#fg0>"
+# flags with their dash and plain word arguments (@variable.parameter)
+"variable.parameter" = "<#variable>"
+"punctuation.definition.parameter" = "<#variable>"
 
 # ~ plain, nvim leaves it unpainted
-"variable.language.tilde" = "<#fg0>"
+"variable.language.tilde" = "<#variable>"
 
 # reset command substitutions to terminal defaults, what is inside is highlighted afresh
 "meta.group.expansion.command.parens" = {}
 
-# what patina resolves at runtime: existing commands green, builtins green too, missing ones
-# red (DiagnosticError), existing paths underlined
-"dynamic.callable" = "<#green>"
-"dynamic.callable.builtin" = "<#green>"
-"dynamic.callable.missing" = "<#red>"
+# what patina resolves at runtime: existing commands, builtins too, as commands; missing ones
+# as an error (DiagnosticError); existing paths underlined
+"dynamic.callable" = "<#function>"
+"dynamic.callable.builtin" = "<#function>"
+"dynamic.callable.missing" = "<#error>"
 "dynamic.path" = { underline = true }
 EOF
   save "zsh-patina/$scheme.toml"
@@ -445,10 +442,10 @@ done
 # delta: the two themes in one file
 text <<'EOF'
 # Generated by theme/build from theme/colours: change the colours there and run make theme.
-# delta.gitconfig includes this file; DELTA_FEATURES picks the current theme (env.sh). Added
-# lines are blue, not green: red vs blue tells apart better. The deleted ones are red at 15% /
-# 30% over the background: the theme's own diff backgrounds (bg_diff_red and the like) are
-# barely visible. +/- markers mark the lines without relying on color
+# delta.gitconfig includes this file; DELTA_FEATURES picks the current theme (env.sh). The
+# lines of a diff take the rows added and removed of the colours, at 15% / 30% over the
+# background: the theme's own diff backgrounds are barely visible. +/- markers mark the lines
+# without relying on color
 EOF
 for v in dark light; do
   variant "$v"
@@ -462,13 +459,13 @@ for v in dark light; do
   minus-non-emph-style          = syntax "<#removed_bg>"
   minus-emph-style              = syntax "<#removed_emph>"
   minus-empty-line-marker-style = syntax "<#removed_bg>"
-  line-numbers-minus-style      = "<#red>"
+  line-numbers-minus-style      = "<#removed>"
   plus-style                    = syntax "<#added_bg>"
   plus-non-emph-style           = syntax "<#added_bg>"
   plus-emph-style               = syntax "<#added_emph>"
   plus-empty-line-marker-style  = syntax "<#added_bg>"
-  line-numbers-plus-style       = "<#blue>"
-  line-numbers-zero-style       = "<#grey0>"
+  line-numbers-plus-style       = "<#added>"
+  line-numbers-zero-style       = "<#faint>"
 EOF
 done
 save git/delta-themes.gitconfig
@@ -485,10 +482,10 @@ EOF
 for v in dark light; do
   variant "$v"
   {
-    printf '  - scheme: "%s"\n' "$bookokrat"
-    # slot → row; base06 and base07 are both fg1, base09 and base0F both orange
+    printf '  - scheme: "%s"\n' "$scheme"
+    # base16 slot → row; base06 and base07 are both text_strong, base09 and base0F both orange
     n=0
-    for row in bg0 bg1 bg3 grey0 grey1 fg0 fg1 fg1 red orange yellow green aqua blue purple orange; do
+    for row in background bg_light selection faint muted text text_strong text_strong red orange yellow green cyan blue purple orange; do
       printf '    base%02X: "<-%s>"\n' "$n" "$row"
       n=$((n + 1))
     done
@@ -496,8 +493,8 @@ for v in dark light; do
 done
 save bookokrat/themes.yaml
 
-# nvim paints with the palette of its own theme, gruvbox-material.nvim: of the table it gets
-# only what that palette cannot give it (lua/theme.lua, plugin/colorscheme.lua)
+# nvim paints with the palette of its own theme: of the table it gets only what that palette
+# cannot give it (lua/theme.lua, plugin/colorscheme.lua)
 text <<'EOF'
 -- Generated by theme/build from theme/colours: change the colours there and run make theme.
 -- What nvim takes from the colours of the setup, both variants by name as in theme/colours:
@@ -506,7 +503,7 @@ return {
 EOF
 for v in dark light; do
   printf '  %s = {\n' "$v" | text
-  for name in bg_dim added_bg added_emph removed_bg removed_emph; do
+  for name in bar added_bg added_emph removed_bg removed_emph; do
     printf '    %s = "<#%s>",\n' "$name" "$name"
   done | part "$v"
   printf '  },\n' | text

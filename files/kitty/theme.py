@@ -8,4 +8,4 @@ try:
         light = f.read().strip() == "light"
 except OSError:
     light = False
-print("include gruvbox-material-light.conf" if light else "include gruvbox-material-dark.conf")
+print("include theme-light.conf" if light else "include theme-dark.conf")

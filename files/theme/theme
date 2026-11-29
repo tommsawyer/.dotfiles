@@ -1,8 +1,10 @@
 #!/bin/sh
-# theme [light|dark|toggle]: gruvbox-material (hard) light or dark for kitty, tmux and what
-# starts afterwards (bat, delta, lazygit, fzf, bookokrat, tock, new shells; open shells at their
-# next prompt). nvim and claude code take it on restart. Without an argument prints the current one.
+# theme [light|dark|toggle]: light or dark for kitty, tmux and what starts afterwards (bat,
+# delta, lazygit, fzf, bookokrat, tock, new shells; open shells at their next prompt). nvim and
+# claude code take it on restart. Without an argument prints the current one.
 # ~/.local/bin/theme links here (make symlinks); the palette and exports are in env.sh.
+# With the theme that is already current it only gives what is open the palette again: `make
+# theme` does so after the colours changed.
 
 set -eu
 # shellcheck source=files/theme/env.sh
@@ -44,7 +46,7 @@ fi
 
 # bookokrat: its theme: in the config it writes itself (make bookokrat put the themes there)
 bookokrat=$HOME/.config/bookokrat/config.yaml
-[ ! -f "$bookokrat" ] || sed -i '' "s/^theme: .*/theme: \"$thm_bookokrat\"/" "$bookokrat"
+[ ! -f "$bookokrat" ] || sed -i '' "s/^theme: .*/theme: \"$thm_scheme\"/" "$bookokrat"
 
 # tock: the tag colour in its tock.yaml (make tock put it there), the rest comes from env.sh
 tock=$HOME/.config/tock/tock.yaml

@@ -5,7 +5,7 @@
 # Lives in ~/.config/tmux (the whole folder is linked by `make symlinks`).
 
 # tmux dims colours toward black (dim=N multiplies them by 100 - N percent), nvim blends its
-# backdrop into them. The prompt's blue goes #7DAEA3 -> #4B6861 in dark, #45707A -> #3C626B in light
+# backdrop into them: 40% off a colour in dark, 12% in light
 if [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme" 2>/dev/null)" = light ]; then
   dim=12
 else

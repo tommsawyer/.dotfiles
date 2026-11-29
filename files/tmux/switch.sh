@@ -17,13 +17,13 @@ if [ "$1" = list ]; then
   # the name goes first again on its own, hidden: what the preview, kill and enter work with
   tmux list-sessions -F "#{session_last_attached}	#{session_name}	#{session_windows}	#{pane_current_path}" 2>/dev/null |
     sort -rn |
-    awk -F '\t' -v home="$HOME" -v cur="$CURRENT_SESSION" -v grey="$(thm_ansi "$thm_grey")" '
+    awk -F '\t' -v home="$HOME" -v cur="$CURRENT_SESSION" -v faint="$(thm_ansi "$thm_faint")" '
       {
         sub("^" home, "~", $4)
         row = sprintf("%s\t%-20s %-10s %s", $2, $2, $3 " win", $4)
         if ($2 == cur) current = row; else print row
       }
-      END { if (current != "") { sub("\t", "\t" grey, current); print current "  current\033[0m" } }'
+      END { if (current != "") { sub("\t", "\t" faint, current); print current "  current\033[0m" } }'
   exit
 fi
 

@@ -17,8 +17,8 @@ files/kitty|$(HOME)/.config/kitty
 files/bat|$(HOME)/.config/bat
 files/theme|$(HOME)/.config/theme
 files/theme/theme|$(HOME)/.local/bin/theme
-files/zsh-patina/gruvbox-material-dark.toml|$(HOME)/.config/zsh-patina/gruvbox-material-dark.toml
-files/zsh-patina/gruvbox-material-light.toml|$(HOME)/.config/zsh-patina/gruvbox-material-light.toml
+files/zsh-patina/theme-dark.toml|$(HOME)/.config/zsh-patina/theme-dark.toml
+files/zsh-patina/theme-light.toml|$(HOME)/.config/zsh-patina/theme-light.toml
 files/lazygit/config.yml|$(LAZYGIT_DIR)/config.yml
 files/lazygit/theme-dark.yml|$(LAZYGIT_DIR)/theme-dark.yml
 files/lazygit/theme-light.yml|$(LAZYGIT_DIR)/theme-light.yml
@@ -49,7 +49,7 @@ symlinks:
 	done
 	@# zsh-patina: its config points at the current palette's theme file, `theme` seds the line
 	@[ -f "$(HOME)/.config/zsh-patina/config.toml" ] || \
-		printf '[highlighting]\ntheme = "file:~/.config/zsh-patina/gruvbox-material-dark.toml"\n' \
+		printf '[highlighting]\ntheme = "file:~/.config/zsh-patina/theme-dark.toml"\n' \
 		>"$(HOME)/.config/zsh-patina/config.toml"
 	bat cache --build
 	git config --global --get-all include.path | grep -qxF "$(DELTA_CONFIG)" || \
@@ -59,8 +59,9 @@ symlinks:
 terminfo:
 	/usr/bin/tic -x -o "$(HOME)/.terminfo" "$(DOTFILES)/files/tmux/tmux-256color.terminfo"
 
-# bookokrat writes its config.yaml itself, so not a link: the gruvbox-material themes go in place of
-# its custom_themes section (to the end of the file) and theme: is set to the current one
+# bookokrat writes its config.yaml itself, so not a link: the themes of the colours (files/bookokrat/
+# themes.yaml, generated) go in place of its custom_themes section (to the end of the file) and
+# theme: is set to the current one
 BOOKOKRAT_CONFIG := $(HOME)/.config/bookokrat/config.yaml
 bookokrat:
 	mkdir -p "$(dir $(BOOKOKRAT_CONFIG))"
@@ -70,7 +71,7 @@ bookokrat:
 	@. files/theme/env.sh && { \
 		awk '/^custom_themes:/ { skip = 1; next } skip && /^[^ \t#]/ { skip = 0 } skip { next } \
 			/^$$/ { blank++; next } { for (; blank; blank--) print ""; print }' "$(BOOKOKRAT_CONFIG)" | \
-			sed "s/^theme: .*/theme: \"$$thm_bookokrat\"/"; \
+			sed "s/^theme: .*/theme: \"$$thm_scheme\"/"; \
 		echo; sed '/^#/d' files/bookokrat/themes.yaml; \
 	} >"$(BOOKOKRAT_CONFIG).tmp" && mv "$(BOOKOKRAT_CONFIG).tmp" "$(BOOKOKRAT_CONFIG)"
 
@@ -97,10 +98,14 @@ nvim-sync:
 	nvim --headless "+Lazy! sync" +qa
 
 # the palette of every tool from the table in files/theme/colours (theme/build writes the files,
-# they are in the repo). bat reads its themes from a cache, so that is rebuilt too
+# they are in the repo); so after a change there this is all it takes: bat reads its themes from
+# a cache, bookokrat and tock keep a copy in the configs they write themselves, and what is open
+# (kitty, tmux, the shells) takes the colours at once, as after `theme light|dark`
 theme:
 	files/theme/build
 	bat cache --build
+	@$(MAKE) --no-print-directory bookokrat tock
+	@. files/theme/env.sh && files/theme/theme "$$THEME"
 
 # fast sanity checks for the configs, run after changing them
 check:

@@ -3,7 +3,7 @@
 # linked. `make bookokrat` puts this section into that file in place of its custom_themes,
 # `theme light|dark` sets its theme: to one of the two
 custom_themes:
-  - scheme: "Gruvbox Material Dark"
+  - scheme: "theme-dark"
     base00: "1d2021"
     base01: "282828"
     base02: "3c3836"
@@ -20,7 +20,7 @@ custom_themes:
     base0D: "7daea3"
     base0E: "d3869b"
     base0F: "e78a4e"
-  - scheme: "Gruvbox Material Light"
+  - scheme: "theme-light"
     base00: "f9f5d7"
     base01: "f5edca"
     base02: "f2e5bc"

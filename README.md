@@ -91,6 +91,8 @@ Configs live in [`files/`](files); the `Makefile` symlinks them by the
 `theme`, `nvim-sync`, `clean`.
 
 Outside nvim nothing holds a colour of its own: they are all in one table,
-[`files/theme/colours`](files/theme/colours), and `make theme` writes the
-palettes of the tools from it — kitty, tmux, lazygit, delta, bat, zsh-patina,
-bookokrat. `make check` fails when one is out of date.
+[`files/theme/colours`](files/theme/colours), named by what each is for. `make
+theme` writes the palettes of the tools from it — kitty, tmux, lazygit, delta,
+bat, zsh-patina, bookokrat — and gives them to what is open; `make check` fails
+when one is out of date. So another theme is: set it in nvim, put its colours
+into the table, `make theme`.
