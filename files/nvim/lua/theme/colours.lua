@@ -4,10 +4,10 @@
 return {
   dark = {
     bg_dim = "#141617",
-    added_bg = "#2b3534",
+    added_bg = "#2b3535",
     added_emph = "#3a4b48",
     removed_bg = "#3c2b2b",
-    removed_emph = "#5a3634",
+    removed_emph = "#5b3635",
   },
   light = {
     bg_dim = "#f3eac7",

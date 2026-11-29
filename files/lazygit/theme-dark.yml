@@ -17,11 +17,11 @@ gui:
     selectedLineBgColor:
       - "#3c3836"
     cherryPickedCommitFgColor:
-      - "#141617"
+      - "#1d2021"
     cherryPickedCommitBgColor:
       - "#d3869b"
     markedBaseCommitFgColor:
-      - "#141617"
+      - "#1d2021"
     markedBaseCommitBgColor:
       - "#d8a657"
     # the text of what has unstaged changes

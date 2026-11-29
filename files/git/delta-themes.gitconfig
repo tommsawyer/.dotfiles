@@ -10,13 +10,13 @@
   keep-plus-minus-markers       = true
   minus-style                   = syntax "#3c2b2b"
   minus-non-emph-style          = syntax "#3c2b2b"
-  minus-emph-style              = syntax "#5a3634"
+  minus-emph-style              = syntax "#5b3635"
   minus-empty-line-marker-style = syntax "#3c2b2b"
   line-numbers-minus-style      = "#ea6962"
-  plus-style                    = syntax "#2b3534"
-  plus-non-emph-style           = syntax "#2b3534"
+  plus-style                    = syntax "#2b3535"
+  plus-non-emph-style           = syntax "#2b3535"
   plus-emph-style               = syntax "#3a4b48"
-  plus-empty-line-marker-style  = syntax "#2b3534"
+  plus-empty-line-marker-style  = syntax "#2b3535"
   line-numbers-plus-style       = "#7daea3"
   line-numbers-zero-style       = "#7c6f64"
 

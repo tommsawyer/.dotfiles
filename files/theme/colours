@@ -2,7 +2,7 @@
 # file with a colour in it. theme/build turns the table into what the tools take (kitty, tmux,
 # lazygit, delta, bat, zsh-patina, bookokrat, palette-dark.sh and palette-light.sh for the
 # shell, colours.lua for nvim), so after a change here: `make theme`. nvim paints with the
-# palette of its own theme, gruvbox-material.nvim, the same colours: `make check` compares them.
+# palette of its own theme, gruvbox-material.nvim.
 #
 # A row is "name dark light # what it is for". A value is a colour, in lower case, or the name
 # of a row above it; one value stands for both.
@@ -41,13 +41,6 @@ on_accent   bg0            # text on cyan / yellow
 text        fg0
 muted       grey1
 faint       grey0
-
-# lazygit: the text on cherry-picked and marked commits, bg_dim in dark and the background in
-# light, as before (everywhere else text on a colour is on_accent)
-marked_fg   bg_dim  bg0
-
-# bookokrat, base16: its base02, the selection in dark and the bar in light, as before
-base02      bg3     bg_dim
 
 # tock draws today / the selected day in its text colour on red / blue: fg on the palette's
 # accents is 1.4 - 1.7:1, so accents of its own, deeper in dark and softer in light, and a text

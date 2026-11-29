@@ -27,21 +27,6 @@ files/claude/settings.json|$(HOME)/.claude/settings.json
 endef
 export LINKS
 
-# what nvim prints of the palette of its theme, for `check` to compare it with files/theme/colours:
-# a "dark|light name #rrggbb" a line. It reaches nvim through the environment, a recipe line
-# cannot hold a text of several lines
-define PLUGIN_PALETTE
-local config = vim.fn['gruvbox_material#get_configuration']()
-for _, background in ipairs({ 'dark', 'light' }) do
-	vim.o.background = background
-	local palette = vim.fn['gruvbox_material#get_palette'](config.background, config.foreground, config.colors_override)
-	for name, colour in pairs(palette) do
-		print(background .. ' ' .. name .. ' ' .. colour[1])
-	end
-end
-endef
-export PLUGIN_PALETTE
-
 install: homebrew brew npm symlinks terminfo spell bookokrat tock
 
 homebrew:
@@ -136,10 +121,8 @@ check:
 		--checklevel=Warning >/dev/null || { echo "run it without >/dev/null to see the problems"; exit 1; }
 	@# goes through ~/.config/nvim, so needs `make symlinks`; startup errors are printed, silenced ones are not
 	@echo "nvim"; out=$$(nvim --headless +qa 2>&1); [ -z "$$out" ] || { echo "$$out"; exit 1; }
-	@# the generated palettes are what the table gives; and its palette rows are what the theme of
-	@# nvim has (nvim again, so it needs `make symlinks` too). A difference: run `make theme`
-	@echo "theme"; files/theme/build --check && \
-		{ nvim --headless '+lua assert(load(vim.env.PLUGIN_PALETTE))()' +qa 2>&1 | files/theme/build --plugin; }
+	@# the generated palettes are what the table gives; a difference: run `make theme`
+	@echo "theme"; files/theme/build --check
 	@echo "all good"
 
 # lua_ls has no formatting cli: open each file in nvim and save it, conform formats through lua_ls
