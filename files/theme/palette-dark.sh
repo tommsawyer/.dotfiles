@@ -17,11 +17,11 @@ thm_purple="#c6b6ee"
 thm_selection="#404040" # the selected row of fzf
 thm_primary="#8197bf" # the path in the prompt, the match in fzf
 thm_secondary="#c6b6ee" # the char of the prompt, the prompt of fzf
-thm_accent="#fad07a" # the info line of fzf, the durations of tock
-thm_info="#8fbfdc" # the k8s context in the prompt, the header of fzf
-thm_warning="#fad07a" # a slow command, an agent waiting
+thm_accent="#8fbfdc" # the info line of fzf, the durations of tock
+thm_info="#87d7ff" # the k8s context in the prompt, the header of fzf
+thm_warning="#ffaf00" # a slow command, an agent waiting
 thm_success="#99ad6a" # a finished agent
-thm_error="#d74545" # the exit code in the prompt
+thm_error="#ff0000" # the exit code in the prompt
 # tock draws today / the selected day in its text colour on red / blue: the text of the theme
 # on its accents is 1.4 - 1.7:1, so accents of its own, deeper in dark and softer in light, and
 # a text colour with ~3:1 both on them and on the background

@@ -17,9 +17,9 @@ thm_purple="#6a4abd"
 thm_selection="#e7cfb7" # the selected row of fzf
 thm_primary="#2952a3" # the path in the prompt, the match in fzf
 thm_secondary="#6a4abd" # the char of the prompt, the prompt of fzf
-thm_accent="#85550d" # the info line of fzf, the durations of tock
-thm_info="#2b5b77" # the k8s context in the prompt, the header of fzf
-thm_warning="#85550d" # a slow command, an agent waiting
+thm_accent="#2b5b77" # the info line of fzf, the durations of tock
+thm_info="#1670af" # the k8s context in the prompt, the header of fzf
+thm_warning="#a66510" # a slow command, an agent waiting
 thm_success="#386014" # a finished agent
 thm_error="#a02020" # the exit code in the prompt
 # tock draws today / the selected day in its text colour on red / blue: the text of the theme
