@@ -40,22 +40,10 @@ return {
         IblScope = { fg = theme.light and p.grey or p.scorpion, nocombine = true },
         -- the window picker labels of the file tree look like flash labels (the theme's own)
         NvimTreeWindowPicker = "FlashLabel",
-        OkMsg = { fg = p.highland }, -- messages in green, as ModeMsg by the theme
-        -- gitsigns popups (,gb blame, ,gp hunk preview) paint their text pieces with NormalFloat;
-        -- this window-local replacement (gitsigns.lua) keeps the text colour but puts it on the
-        -- editor background
-        GitSignsPopupFloat = { fg = p.foreground, bg = p.background },
+        OkMsg = { fg = p.highland },       -- messages in green, as ModeMsg by the theme
         GitSignsAdd = { fg = p.hoki },     -- blue, as the added lines everywhere (delta); the theme: green
         GitSignsDelete = { fg = p.error }, -- red, as the removed lines everywhere; the theme: a dark brick
         GitSignsChange = { fg = p.goldenrod },
-        -- ,gp hunk preview in the colours of the diffs everywhere, delta's: added lines on the blue
-        -- shade, deleted on the red one, changed words on the emph shades — not the theme's own
-        -- line backgrounds, and not the inverted TermCursor word blocks
-        GitSignsAddPreview = { bg = shades.added_bg },
-        GitSignsDeletePreview = { bg = shades.removed_bg },
-        GitSignsAddInline = { bg = shades.added_emph },
-        GitSignsDeleteInline = { bg = shades.removed_emph },
-        GitSignsChangeInline = { fg = p.goldenrod, bg = p.grey_one },
         -- review.nvim comment lines in the same tint language as the diff: suggestion is an
         -- addition (blue), issue a deletion (red), note a neutral band, praise a whisper of green
         -- (the palette has no faint one: the background with a fifth of its green)
