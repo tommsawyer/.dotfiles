@@ -27,8 +27,10 @@ downloaded on first launch.
 ### Editor: neovim
 
 - **LSP and autocompletion** for Go (with templ templates), TypeScript, Python,
-  Lua, Kotlin, Swift, Ruby, bash, HTML/CSS, YAML and JSON with schemas. The
-  servers come from Brewfile, no Mason. Formatting runs on save.
+  Lua, Kotlin, Swift, Ruby, bash, GLSL shaders, HTML/CSS, YAML and JSON with
+  schemas. The servers come from Brewfile, no Mason (glsl_analyzer is in neither
+  brew nor npm: `make glsl-analyzer` takes its binary from the GitHub release).
+  Formatting runs on save.
 - **Navigation:** file and text search, file tree, breadcrumbs with the
   function under the cursor, jumps by function/condition/loop, treesitter text
   objects.

@@ -4,6 +4,7 @@ local parsers = {
   "dockerfile",
   "embedded_template",
   "git_config",
+  "glsl",
   "go",
   "gomod",
   "gosum",

@@ -96,6 +96,7 @@ return {
       'basedpyright',
       'ruff',
       'bashls',
+      'glsl_analyzer', -- GLSL shaders, comes from `make glsl-analyzer`, not brew
     })
   end
 }

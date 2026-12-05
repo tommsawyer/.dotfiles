@@ -27,7 +27,7 @@ files/claude/settings.json|$(HOME)/.claude/settings.json
 endef
 export LINKS
 
-install: homebrew brew npm symlinks terminfo spell bookokrat tock
+install: homebrew brew npm glsl-analyzer symlinks terminfo spell bookokrat tock
 
 homebrew:
 	@command -v brew >/dev/null 2>&1 || \
@@ -39,6 +39,14 @@ brew:
 # into ~/.local, not the global npm prefix: that one may be root-owned (EACCES)
 npm:
 	npm install -g --prefix "$(HOME)/.local" @olrtg/emmet-language-server
+
+# the GLSL language server is in neither brew nor npm: a prebuilt binary from its GitHub release
+# (the zip keeps no executable bit, hence chmod)
+glsl-analyzer:
+	mkdir -p "$(HOME)/.local/bin"
+	curl -fsSL "https://github.com/nolanderc/glsl_analyzer/releases/download/v1.7.1/$$(uname -m | sed 's/arm64/aarch64/')-macos.zip" \
+		| bsdtar -x -f - -C "$(HOME)/.local" bin/glsl_analyzer
+	chmod +x "$(HOME)/.local/bin/glsl_analyzer"
 
 symlinks:
 	mkdir -p "$(HOME)/.config" "$(HOME)/.local/bin" "$(HOME)/.claude" "$(HOME)/.config/zsh-patina" "$(LAZYGIT_DIR)"
@@ -137,4 +145,4 @@ clean:
 	@printf '%s\n' "$$LINKS" | while IFS='|' read -r _ dst; do [ ! -L "$$dst" ] || rm "$$dst"; done
 	-git config --global --fixed-value --unset-all include.path "$(DELTA_CONFIG)"
 
-.PHONY: install homebrew brew npm symlinks terminfo spell bookokrat tock nvim-sync theme check fmt clean
+.PHONY: install homebrew brew npm glsl-analyzer symlinks terminfo spell bookokrat tock nvim-sync theme check fmt clean
