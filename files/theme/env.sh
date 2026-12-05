@@ -33,7 +33,7 @@ export TOCK_THEME_NAME=custom TOCK_COLOR_PRIMARY="$thm_tock_primary" TOCK_COLOR_
   TOCK_COLOR_TEXT="$thm_tock_text" TOCK_COLOR_SUBTEXT="$thm_muted" TOCK_COLOR_FAINT="$thm_faint" \
   TOCK_COLOR_HIGHLIGHT="$thm_accent"
 
-# thm_sgr "#7DAEA3" -> 38;2;125;174;163: the SGR codes of the palette colours given, several
+# thm_sgr "#8197BF" -> 38;2;129;151;191: the SGR codes of the palette colours given, several
 # space-separated and nothing after the last (thm_ansi puts it straight into \033[...m, a space
 # before the m makes it an unknown sequence); builtins only, it runs at every shell start.
 # thm_ansi: the escape for text in the colour

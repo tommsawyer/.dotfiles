@@ -6,67 +6,67 @@
 # ~/.config/zsh-patina by make symlinks.
 
 # comments, the # with them
-"comment" = "#928374"
-"punctuation.definition.comment" = "#928374"
+"comment" = "#888888"
+"punctuation.definition.comment" = "#888888"
 
 # strings with their quotes and escapes (@string is one colour for the whole node), regexes as
 # the escapes (@string.regexp)
-"string" = "#89b482"
-"punctuation.definition.string" = "#89b482"
-"constant.character.escape" = "#89b482"
-"keyword.operator.regexp" = "#a9b665"
+"string" = "#668799"
+"punctuation.definition.string" = "#668799"
+"constant.character.escape" = "#668799"
+"keyword.operator.regexp" = "#99ad6a"
 
 # constants and numbers; but the fd of a redirection (2 in 2>) is an operator in nvim, and !!
 # and %1 plain words
-"constant" = "#d3869b"
-"constant.numeric.integer.decimal.file-descriptor" = "#e78a4e"
-"constant.numeric.integer.decimal.job" = "#d4be98"
-"punctuation.definition.variable.job" = "#d4be98"
-"meta.group.expansion.history" = "#d4be98"
+"constant" = "#c6b6ee"
+"constant.numeric.integer.decimal.file-descriptor" = "#e6a75a"
+"constant.numeric.integer.decimal.job" = "#e8e8d3"
+"punctuation.definition.variable.job" = "#e8e8d3"
+"meta.group.expansion.history" = "#e8e8d3"
 
 # commands, and the keyword builtins too (exec, command, [[, let): both @function.call and
 # @function.builtin; function names in definitions as well
-"variable.function" = "#a9b665"
-"keyword.builtin" = "#a9b665"
-"entity.name.function" = "#a9b665"
+"variable.function" = "#99ad6a"
+"keyword.builtin" = "#99ad6a"
+"entity.name.function" = "#99ad6a"
 # the [[ ]] of a test are punctuation in nvim, plain
-"support" = "#d4be98"
+"support" = "#e8e8d3"
 
 # keywords (if, for, case, ..., local, export); the ( ) of a case item as the other brackets of
 # an expansion in nvim (@punctuation.special)
-"keyword" = "#ea6962"
-"keyword.control.case.item" = "#7daea3"
-"storage" = "#ea6962"
+"keyword" = "#cf6a4c"
+"keyword.control.case.item" = "#8197bf"
+"storage" = "#cf6a4c"
 
 # operators (@operator): =, |, &&, redirections; but ; as a delimiter (@punctuation.delimiter)
 # and the # and : of ${#f}, ${u:f} as @attribute.builtin
-"keyword.operator" = "#e78a4e"
-"keyword.operator.logical.continue" = "#928374"
-"keyword.operator.arithmetic" = "#d8a657"
-"keyword.operator.substring" = "#d8a657"
-"punctuation.terminator" = "#928374"
+"keyword.operator" = "#e6a75a"
+"keyword.operator.logical.continue" = "#888888"
+"keyword.operator.arithmetic" = "#fad07a"
+"keyword.operator.substring" = "#fad07a"
+"punctuation.terminator" = "#888888"
 
 # variables: plain, the $ sigil and the ${ } braces as @punctuation.special, grouping ( ) and
 # [[ ]] plain (@punctuation.bracket)
-"variable.other" = "#d4be98"
-"punctuation.definition.variable" = "#7daea3"
-"punctuation.section.expansion.parameter" = "#7daea3"
-"punctuation.section" = "#d4be98"
-"punctuation.definition.compound" = "#d4be98"
+"variable.other" = "#e8e8d3"
+"punctuation.definition.variable" = "#8197bf"
+"punctuation.section.expansion.parameter" = "#8197bf"
+"punctuation.section" = "#e8e8d3"
+"punctuation.definition.compound" = "#e8e8d3"
 
 # flags with their dash and plain word arguments (@variable.parameter)
-"variable.parameter" = "#d4be98"
-"punctuation.definition.parameter" = "#d4be98"
+"variable.parameter" = "#e8e8d3"
+"punctuation.definition.parameter" = "#e8e8d3"
 
 # ~ plain, nvim leaves it unpainted
-"variable.language.tilde" = "#d4be98"
+"variable.language.tilde" = "#e8e8d3"
 
 # reset command substitutions to terminal defaults, what is inside is highlighted afresh
 "meta.group.expansion.command.parens" = {}
 
 # what patina resolves at runtime: existing commands, builtins too, as commands; missing ones
 # as an error (DiagnosticError); existing paths underlined
-"dynamic.callable" = "#a9b665"
-"dynamic.callable.builtin" = "#a9b665"
-"dynamic.callable.missing" = "#ea6962"
+"dynamic.callable" = "#99ad6a"
+"dynamic.callable.builtin" = "#99ad6a"
+"dynamic.callable.missing" = "#cf6a4c"
 "dynamic.path" = { underline = true }

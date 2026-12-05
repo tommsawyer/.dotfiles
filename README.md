@@ -2,7 +2,7 @@
 
 <p align="center">
   macOS configs: kitty, zsh, tmux, neovim, lazygit and delta, all in one theme,
-  gruvbox-material — dark or light, switched with the `theme` command.
+  jellybeans — dark or light, switched with the `theme` command.
 </p>
 
 <img src="assets/screenshot.png" alt="tmux and neovim: file tree, breadcrumbs, the light and the dark theme split diagonally">

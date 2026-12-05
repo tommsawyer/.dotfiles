@@ -1,107 +1,78 @@
 local theme = require("theme")
 
 return {
-  "sainnhe/gruvbox-material",
+  "wtfox/jellybeans.nvim",
   lazy = false,
   priority = 1000,
-  config = function()
+  opts = {
+    -- the highlight groups the theme leaves to nvim / plugin defaults, or draws otherwise, in its
+    -- palette (`p`: dark or light with `background`); the theme runs this after its own groups, on
+    -- every load of it
+    on_highlights = function(hl, p)
+      -- the shades of added and removed lines, those of the diffs everywhere (theme/colours.lua)
+      local shades = theme.colours
+
+      local overrides = {
+        -- dropbar: a band in the current window, plain background in the others, so splits show
+        -- where the cursor is (the theme draws both flat)
+        WinBar = { fg = p.grey, bg = p.grey_one },
+        WinBarNC = { fg = p.grey, bg = p.background },
+        -- breadcrumb separators: plain grey, not the italic of Comment they link to
+        DropBarIconUISeparator = { fg = p.grey },
+        DropBarIconUISeparatorNC = { fg = p.grey },
+        -- dropbar menu (it has no frame, dropbar.lua) on the float background, a panel; the entry
+        -- under the cursor on a quieter band (its icon follows it, dropbar.lua), the current one
+        -- in blue bold text, not a PmenuSel band
+        DropBarMenuNormalFloat = { fg = p.foreground, bg = p.float_bg },
+        DropBarMenuHoverEntry = { bg = p.shuttle_grey },
+        DropBarMenuCurrentContext = { fg = p.perano, bold = true },
+        -- names in the menu as in nvim-tree: folders in the folder colour, files plain (dropbar.lua
+        -- puts them in place of its DropBarKindDir / DropBarKindFile there, the bar keeps those)
+        DropBarMenuKindDir = { fg = p.morning_glory },
+        DropBarMenuKindFile = { fg = p.foreground },
+        -- the status line nvim still draws under a window with another one below it (laststatus = 0):
+        -- blank (statusline in options.lua) and on the editor background, just a gap; the theme
+        -- puts it on a band
+        StatusLine = { bg = p.background },
+        StatusLineNC = { bg = p.background },
+        -- indent guides quiet, on grey_one; the current scope: a guide a bit brighter than the rest
+        IblIndent = { fg = p.grey_one, nocombine = true },
+        IblScope = { fg = theme.light and p.grey or p.scorpion, nocombine = true },
+        -- the window picker labels of the file tree look like flash labels (the theme's own)
+        NvimTreeWindowPicker = "FlashLabel",
+        OkMsg = { fg = p.highland }, -- messages in green, as ModeMsg by the theme
+        -- gitsigns popups (,gb blame, ,gp hunk preview) paint their text pieces with NormalFloat;
+        -- this window-local replacement (gitsigns.lua) keeps the text colour but puts it on the
+        -- editor background
+        GitSignsPopupFloat = { fg = p.foreground, bg = p.background },
+        GitSignsAdd = { fg = p.hoki },     -- blue, as the added lines everywhere (delta); the theme: green
+        GitSignsDelete = { fg = p.error }, -- red, as the removed lines everywhere; the theme: a dark brick
+        GitSignsChange = { fg = p.goldenrod },
+        -- ,gp hunk preview in the colours of the diffs everywhere, delta's: added lines on the blue
+        -- shade, deleted on the red one, changed words on the emph shades — not the theme's own
+        -- line backgrounds, and not the inverted TermCursor word blocks
+        GitSignsAddPreview = { bg = shades.added_bg },
+        GitSignsDeletePreview = { bg = shades.removed_bg },
+        GitSignsAddInline = { bg = shades.added_emph },
+        GitSignsDeleteInline = { bg = shades.removed_emph },
+        GitSignsChangeInline = { fg = p.goldenrod, bg = p.grey_one },
+        -- review.nvim comment lines in the same tint language as the diff: suggestion is an
+        -- addition (blue), issue a deletion (red), note a neutral band, praise a whisper of green
+        -- (the palette has no faint one: the background with a fifth of its green)
+        ReviewNoteLine = { bg = p.grey_three },
+        ReviewSuggestionLine = { bg = shades.added_bg },
+        ReviewIssueLine = { bg = shades.removed_bg },
+        ReviewPraiseLine = { bg = theme.light and "#cfcbad" or "#2f3326" },
+      }
+      for group, highlight in pairs(overrides) do
+        hl[group] = highlight
+      end
+    end,
+  },
+  config = function(_, opts)
     -- the options go before the colorscheme loads
-    vim.o.background = theme.light and "light" or "dark"
-    vim.g.gruvbox_material_background = "hard" -- the contrast; dark or light is `background`
-    -- floats on the editor background, their frame is the delimiter (winborder in options.lua)
-    vim.g.gruvbox_material_float_style = "blend"
-
-    -- the theme takes no highlight overrides: the groups below in its palette, again after every
-    -- load of it (`:colorscheme` clears what was set before)
-    vim.api.nvim_create_autocmd("ColorScheme", {
-      pattern = "gruvbox-material",
-      group = vim.api.nvim_create_augroup("ColorschemeHighlights", { clear = true }),
-      callback = function()
-        local config = vim.fn["gruvbox_material#get_configuration"]()
-        ---@type table<string, [string, string]> -- [gui, cterm]
-        local palette =
-            vim.fn["gruvbox_material#get_palette"](config.background, config.foreground, config.colors_override)
-        ---@type table<string, string>
-        local p = vim.tbl_map(function(colour) return colour[1] end, palette)
-        -- sidebars (file tree, Trouble, the dropbar menu) on the darkest background, bg_dim; the
-        -- tree is there by the theme itself
-        local sidebar = p.bg_dim
-        -- the shades of added and removed lines, those of the diffs everywhere (theme/colours.lua)
-        local shades = theme.colours
-
-        local highlights = {
-          -- the popup of the file tree (its help) on the sidebar colour, not the float one
-          NvimTreeNormalFloat = { fg = p.fg0, bg = sidebar },
-          -- dropbar: a light band in the current window, plain background in the others,
-          -- so splits show where the cursor is
-          WinBar = { fg = p.grey2, bg = p.bg1 },
-          WinBarNC = { fg = p.grey2, bg = p.bg0 },
-          -- breadcrumb separators: plain grey, not the italic of Comment they link to
-          DropBarIconUISeparator = { fg = p.grey1 },
-          DropBarIconUISeparatorNC = { fg = p.grey1 },
-          -- dropbar menu: the entry under the cursor on a quiet band (like the selected row in fzf),
-          -- not the red of IncSearch (its icon: dropbar.lua); the current one in blue bold text,
-          -- not a PmenuSel band
-          DropBarMenuHoverEntry = { bg = p.bg3 },
-          DropBarMenuCurrentContext = { fg = p.blue, bold = true },
-          -- names in the menu as in nvim-tree: folders in its folder colour, files plain
-          -- (dropbar.lua puts them in place of its DropBarKindDir / DropBarKindFile there, the bar
-          -- keeps those)
-          DropBarMenuKindDir = { fg = p.green },
-          DropBarMenuKindFile = { fg = p.fg0 },
-          -- and on its background (sidebar), not the completion menu one (Pmenu)
-          DropBarMenuNormalFloat = { fg = p.fg0, bg = sidebar },
-          -- Trouble lists (references, symbols, diagnostics) on the file tree background, like a sidebar
-          TroubleNormal = { fg = p.fg0, bg = sidebar },
-          TroubleNormalNC = { fg = p.fg0, bg = sidebar },
-          -- the status line nvim still draws under a window with another one below it (laststatus = 0):
-          -- blank (statusline in options.lua) and on the editor background, just a gap
-          StatusLine = { bg = p.bg0 },
-          StatusLineNC = { bg = p.bg0 },
-          -- indent guides quiet, on bg1 (the theme draws them on bg5); the current scope: a guide
-          -- a bit brighter than the rest, not the theme's grey1
-          IblIndent = { fg = p.bg1, nocombine = true },
-          IblScope = { fg = theme.light and p.grey0 or p.bg5, nocombine = true },
-          -- picker title as a label on the frame, like flash labels (the theme's Substitute)
-          SnacksPickerTitle = { fg = p.bg0, bg = p.bg_yellow, bold = true },
-          -- groups the theme leaves to nvim / plugin defaults: the window picker labels of the file
-          -- tree look like flash labels; messages in green, not its light text
-          NvimTreeWindowPicker = { fg = p.bg0, bg = p.bg_yellow, bold = true },
-          ModeMsg = { fg = p.green },
-          OkMsg = { fg = p.green },
-          -- which-key floats as the others, on the editor background: its windows ask for these
-          -- groups, the theme does not define them
-          WhichKeyNormal = { link = "NormalFloat" },
-          WhichKeyBorder = { link = "FloatBorder" },
-          -- gitsigns popups (,gb blame, ,gp hunk preview) paint their text pieces
-          -- with NormalFloat; this window-local replacement (gitsigns.lua) keeps
-          -- the text colour but puts it on the editor background, like which-key
-          GitSignsPopupFloat = { fg = p.fg0, bg = p.bg0 },
-          GitSignsAdd = { fg = p.blue },
-          GitSignsChange = { fg = p.yellow },
-          -- ,gp hunk preview in the colours of the diffs everywhere, delta's:
-          -- added lines on the blue shade, deleted on the red one, changed words on
-          -- the emph shades — not the theme's green and red line backgrounds, and not
-          -- the inverted TermCursor word blocks
-          GitSignsAddPreview = { bg = shades.added_bg },
-          GitSignsDeletePreview = { bg = shades.removed_bg },
-          GitSignsAddInline = { bg = shades.added_emph },
-          GitSignsDeleteInline = { bg = shades.removed_emph },
-          GitSignsChangeInline = { fg = p.yellow, bg = p.bg_visual_yellow },
-          -- review.nvim comment lines in the same tint language as the diff:
-          -- suggestion is an addition (blue), issue a deletion (red), note a
-          -- neutral band, praise a whisper of green; the plugin's navy hexes are
-          -- tuned for a bluer background
-          ReviewNoteLine = { bg = p.bg3 },
-          ReviewSuggestionLine = { bg = shades.added_bg },
-          ReviewIssueLine = { bg = shades.removed_bg },
-          ReviewPraiseLine = { bg = p.bg_diff_green },
-        }
-        for group, hl in pairs(highlights) do
-          vim.api.nvim_set_hl(0, group, hl)
-        end
-      end,
-    })
-    vim.cmd.colorscheme("gruvbox-material")
+    vim.o.background = theme.light and "light" or "dark" -- dark or light is `background`
+    require("jellybeans").setup(opts)
+    vim.cmd.colorscheme("jellybeans")
   end,
 }

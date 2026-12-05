@@ -3,17 +3,17 @@
 -- own theme's (lua/theme.lua, plugin/colorscheme.lua)
 return {
   dark = {
-    bar = "#141617",
-    added_bg = "#2b3535",
-    added_emph = "#3a4b48",
-    removed_bg = "#3c2b2b",
-    removed_emph = "#5b3635",
+    bar = "#1c1c1c",
+    added_bg = "#25292f",
+    added_emph = "#353c48",
+    removed_bg = "#321c1c",
+    removed_emph = "#4f2323",
   },
   light = {
-    bar = "#f3eac7",
-    added_bg = "#dee1c9",
-    added_emph = "#c3cdbb",
-    removed_bg = "#f1dbc2",
-    removed_emph = "#e8c2ad",
+    bar = "#e8d5c0",
+    added_bg = "#d6d0cc",
+    added_emph = "#b8bac5",
+    removed_bg = "#e8c8b8",
+    removed_emph = "#dcab9d",
   },
 }

@@ -4,27 +4,27 @@ gui:
   colorScheme: dark
   darkTheme:
     activeBorderColor:
-      - "#7daea3"
+      - "#8197bf"
       - "bold"
     inactiveBorderColor:
-      - "#7c6f64"
+      - "#777777"
     searchingActiveBorderColor:
-      - "#e78a4e"
+      - "#e6a75a"
       - "bold"
     optionsTextColor:
-      - "#7daea3"
+      - "#8197bf"
     selectedLineBgColor:
-      - "#3c3836"
+      - "#404040"
     cherryPickedCommitFgColor:
-      - "#1d2021"
+      - "#151515"
     cherryPickedCommitBgColor:
-      - "#d3869b"
+      - "#c6b6ee"
     markedBaseCommitFgColor:
-      - "#1d2021"
+      - "#151515"
     markedBaseCommitBgColor:
-      - "#d8a657"
+      - "#fad07a"
     # the text of what has unstaged changes
     unstagedChangesColor:
-      - "#ea6962"
+      - "#cf6a4c"
     defaultFgColor:
-      - "#d4be98"
+      - "#e8e8d3"
