@@ -1,7 +1,7 @@
 # shellcheck shell=sh disable=SC2034 # thm_* are for the scripts that source this
 # The current theme, dark or light: what `theme light|dark` wrote to ~/.local/state/theme, dark
-# without it. Sets its palette (thm_*, a row of theme/colours each, for the zsh prompt and the
-# fzf pickers) and exports what makes bat, delta, lazygit, fzf, tock and eza follow it.
+# without it. Sets its palette (thm_*, for the zsh prompt and the fzf pickers) and exports what
+# makes bat, delta, lazygit, fzf, tock and eza follow it.
 # Sourced by zshrc (again at a prompt after a switch), the tmux pickers and `theme`, which also
 # copies the exports into the tmux environment for its popups.
 # Lives in ~/.config/theme (the whole folder is linked by `make symlinks`).
@@ -9,9 +9,8 @@
 THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme" 2>/dev/null || :)
 [ "$THEME" = light ] || THEME=dark
 
-# thm_*: the palette of the current one, a row of the colours as thm_<name>, from palette-dark.sh
-# or palette-light.sh next to this file (theme/build writes them, like the palette of every
-# tool). thm_scheme is the name of the current one: the stem of the files of the theme of every
+# thm_*: the palette of the current one, from palette-dark.sh or palette-light.sh next to this
+# file. thm_scheme is the name of the current one: the stem of the files of the theme of every
 # tool (the theme of bat, the feature of delta, the scheme of bookokrat). Sourced by its
 # ~/.config path: the Makefile sources this file as files/theme/env.sh
 # shellcheck source=files/theme/palette-dark.sh
@@ -19,7 +18,7 @@ THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme" 2>/dev/null || :)
 
 # bat: its --theme-light / --theme-dark (bat/config); delta: a feature of delta.gitconfig
 export THEME BAT_THEME="$THEME" DELTA_FEATURES="$thm_scheme"
-# lazygit: config.yml and over it the theme of the current one, generated too
+# lazygit: config.yml and over it the theme of the current one
 export LG_CONFIG_FILE="$HOME/Library/Application Support/lazygit/config.yml,$HOME/Library/Application Support/lazygit/theme-$THEME.yml"
 # ${thm_text}:regular in braces: zsh reads $thm_text:r as the :r modifier
 export FZF_DEFAULT_OPTS="--layout=reverse --info=inline-right --highlight-line \

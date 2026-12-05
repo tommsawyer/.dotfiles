@@ -321,7 +321,7 @@ kubectl() {
 
 # fish-like highlighting of the typed line: a Rust daemon (Sublime grammars, <1ms) colors
 # commands, strings, options; missing commands in the colour of an error, existing paths
-# underlined. The theme is generated from the colours (theme/colours), the syntax as in nvim;
-# `theme light|dark` swaps the file and restarts the daemon.
+# underlined. The theme is theme-dark.toml or theme-light.toml of files/zsh-patina, the syntax
+# as in nvim; `theme light|dark` swaps the file and restarts the daemon.
 # Runs last, after the ZLE widgets defined above
 eval "$($HOMEBREW_PREFIX/bin/zsh-patina activate)"

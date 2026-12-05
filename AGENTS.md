@@ -1,4 +1,4 @@
-A colour goes in no file but `files/theme/colours`: change it there and run `make theme`, which rewrites the generated palettes of the tools — never edit those by hand. nvim takes only its diff shades and the picker backdrop from the table; the rest of its colours come from its colorscheme (`plugin/colorscheme.lua`).
+Each tool keeps its colours in its own hand-written files, dark and light side by side (`files/kitty/theme-*.conf`, `files/tmux/theme-*.conf`, `files/theme/palette-*.sh` for the shell, `files/lazygit/theme-*.yml`, `files/git/delta-themes.gitconfig`, `files/bat/themes/theme-*.tmTheme`, `files/zsh-patina/theme-*.toml`, `files/bookokrat/themes.yaml`) — there is no generator. Change a colour where it is used, in both variants, then run `make theme`. nvim takes only its diff shades and the picker backdrop from `lua/theme/colours.lua`; the rest of its colours come from its colorscheme (`plugin/colorscheme.lua`).
 
 # Plugins
 

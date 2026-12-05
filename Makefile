@@ -59,8 +59,8 @@ symlinks:
 terminfo:
 	/usr/bin/tic -x -o "$(HOME)/.terminfo" "$(DOTFILES)/files/tmux/tmux-256color.terminfo"
 
-# bookokrat writes its config.yaml itself, so not a link: the themes of the colours (files/bookokrat/
-# themes.yaml, generated) go in place of its custom_themes section (to the end of the file) and
+# bookokrat writes its config.yaml itself, so not a link: its themes (files/bookokrat/themes.yaml)
+# go in place of its custom_themes section (to the end of the file) and
 # theme: is set to the current one
 BOOKOKRAT_CONFIG := $(HOME)/.config/bookokrat/config.yaml
 bookokrat:
@@ -97,12 +97,10 @@ spell:
 nvim-sync:
 	nvim --headless "+Lazy! sync" +qa
 
-# the palette of every tool from the table in files/theme/colours (theme/build writes the files,
-# they are in the repo); so after a change there this is all it takes: bat reads its themes from
-# a cache, bookokrat and tock keep a copy in the configs they write themselves, and what is open
-# (kitty, tmux, the shells) takes the colours at once, as after `theme light|dark`
+# after a change in the colours of a tool: bat reads its themes from a cache, bookokrat and tock
+# keep a copy in the configs they write themselves, and what is open (kitty, tmux, the shells)
+# takes the colours at once, as after `theme light|dark`
 theme:
-	files/theme/build
 	bat cache --build
 	@$(MAKE) --no-print-directory bookokrat tock
 	@. files/theme/env.sh && files/theme/theme "$$THEME"
@@ -113,7 +111,7 @@ check:
 	@# a throwaway server: -n only parses and misses unknown options
 	@echo "tmux"; tmux -L dotfiles-check -f /dev/null new-session -d \; source-file files/tmux/tmux.conf; \
 		rc=$$?; tmux -L dotfiles-check kill-server 2>/dev/null; exit $$rc
-	@echo "sh"; shellcheck -x files/tmux/*.sh files/theme/theme files/theme/env.sh files/theme/build \
+	@echo "sh"; shellcheck -x files/tmux/*.sh files/theme/theme files/theme/env.sh \
 		files/theme/palette-dark.sh files/theme/palette-light.sh files/lazygit/lgedit
 	@echo "yaml"; ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f, aliases: true) }' \
 		files/lazygit/config.yml files/lazygit/theme-dark.yml files/lazygit/theme-light.yml \
@@ -126,8 +124,6 @@ check:
 		--checklevel=Warning >/dev/null || { echo "run it without >/dev/null to see the problems"; exit 1; }
 	@# goes through ~/.config/nvim, so needs `make symlinks`; startup errors are printed, silenced ones are not
 	@echo "nvim"; out=$$(nvim --headless +qa 2>&1); [ -z "$$out" ] || { echo "$$out"; exit 1; }
-	@# the generated palettes are what the table gives; a difference: run `make theme`
-	@echo "theme"; files/theme/build --check
 	@echo "all good"
 
 # lua_ls has no formatting cli: open each file in nvim and save it, conform formats through lua_ls

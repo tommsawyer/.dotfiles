@@ -1,6 +1,5 @@
 # delta (https://github.com/dandavison/delta) as git pager, included from ~/.gitconfig.
-# Its two themes are generated from the colours (files/theme/colours, make theme); the path is
-# relative to this file
+# Its two themes are in delta-themes.gitconfig; the path is relative to this file
 [include]
   path = delta-themes.gitconfig
 

@@ -7,8 +7,7 @@ gui:
   showDivergenceFromBaseBranch: arrowAndNumber
   showRandomTip: false
   # the theme and colorScheme (dark or light) are laid over this file by LG_CONFIG_FILE:
-  # theme-dark.yml or theme-light.yml next to it (~/.config/theme/env.sh), generated from the
-  # colours like every palette (files/theme/colours)
+  # theme-dark.yml or theme-light.yml next to it (~/.config/theme/env.sh)
 
 git:
   diffRenderers:

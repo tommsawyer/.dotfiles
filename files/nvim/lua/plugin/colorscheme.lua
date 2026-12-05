@@ -26,7 +26,7 @@ return {
         -- sidebars (file tree, Trouble, the dropbar menu) on the darkest background, bg_dim; the
         -- tree is there by the theme itself
         local sidebar = p.bg_dim
-        -- the shades of added and removed lines, those of the diffs everywhere (theme/colours)
+        -- the shades of added and removed lines, those of the diffs everywhere (theme/colours.lua)
         local shades = theme.colours
 
         local highlights = {
