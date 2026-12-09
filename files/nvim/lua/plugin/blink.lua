@@ -49,7 +49,7 @@ return {
       ['<C-y>'] = { expand_snippet, 'select_and_accept', 'fallback' },
     },
     sources = {
-      default = { 'lsp' },
+      default = { 'lsp', 'path' },
     },
 
     completion = {
