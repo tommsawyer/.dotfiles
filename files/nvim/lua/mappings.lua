@@ -27,7 +27,13 @@ vim.keymap.set('n', '{', ':<C-u>execute "keepjumps norm! " . v:count1 . "{"<CR>'
 vim.keymap.set('n', '}', ':<C-u>execute "keepjumps norm! " . v:count1 . "}"<CR>',
   { silent = true, desc = "Next paragraph" })
 
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR><Esc>', { desc = "Clear search highlight" })
+local multicursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+  return "<Esc>"
+end, { desc = "Clear search highlight and multicursors" })
 vim.keymap.set('n', '<leader>c', '<cmd>setlocal spell!<CR>', { desc = "Toggle spell check" })
 
 -- [= ]=: nearest line above / below whose indent differs from the current one;
