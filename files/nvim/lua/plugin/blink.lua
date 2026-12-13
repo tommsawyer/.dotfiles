@@ -1,41 +1,5 @@
--- snippets are not in the menu: <C-y> expands the one whose trigger is typed right before the cursor
--- (vim.snippet does the expanding), and takes the menu item when there is no such snippet
-local snippets ---@type table
-
----@param cmp { hide: fun() } blink.cmp passes itself
----@return boolean? true: a snippet is about to expand
-local function expand_snippet(cmp)
-  if vim.fn.mode() ~= 'i' then return end
-
-  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  local typed = vim.api.nvim_get_current_line():sub(1, col)
-
-  -- the same friendly-snippets the menu used to show
-  snippets = snippets or require('blink.cmp.sources.snippets').new({})
-  local item
-  ---@type blink.cmp.Context
-  local context = { id = 0, cursor = { row, col }, bounds = { start_col = 0 }, get_line = vim.api.nvim_get_current_line }
-  snippets:get_completions(context, function(response)
-    for _, candidate in ipairs(response.items) do
-      local trigger = candidate.label
-      -- the whole trigger is typed and no word character hangs on to its left
-      if typed:sub(- #trigger) == trigger and not typed:sub(- #trigger - 1, - #trigger - 1):match('[%w_]') then
-        -- the longest one wins: in `###` the trigger is `###`, not `#`
-        if not item or #trigger > #item.label then item = candidate end
-      end
-    end
-  end)
-  if not item then return end
-
-  cmp.hide()
-  vim.schedule(function()
-    vim.api.nvim_buf_set_text(0, row - 1, col - #item.label, row - 1, col, { '' })
-    vim.api.nvim_win_set_cursor(0, { row, col - #item.label })
-    vim.snippet.expand(item.insertText)
-  end)
-  return true
-end
-
+-- snippets are in the menu only when their trigger is typed out whole (then on top of the list):
+-- 'fun' shows none, 'func' puts one on top, and <C-y> accepts it like any other menu item
 return {
   'saghen/blink.cmp',
   dependencies = 'rafamadriz/friendly-snippets',
@@ -44,12 +8,63 @@ return {
   ---@module 'blink.cmp'
   ---@type blink.cmp.Config
   opts = {
-    keymap = {
-      preset = 'default',
-      ['<C-y>'] = { expand_snippet, 'select_and_accept', 'fallback' },
+    fuzzy = {
+      -- exact matches always first, then the default score and LSP sort_text
+      sorts = { 'exact', 'score', 'sort_text' },
     },
     sources = {
-      default = { 'lsp', 'path' },
+      -- treesitter tells where the cursor is: path in strings, words from visible
+      -- buffers + path in comments, lsp in code; no parser — lsp + path as before.
+      -- parse() first: blink fires on the keystroke, the highlighter parses later
+      default = function()
+        local ok, node = pcall(function()
+          local parser = vim.treesitter.get_parser(0)
+          parser:parse()
+          local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+          row = row - 1
+          local function node_at(c)
+            return parser:named_node_for_range({ row, c, row, c }, { ignore_injections = false })
+          end
+          -- the character to the left of the cursor says where the typing is:
+          -- node ends are exclusive, so at the end of a comment line the cursor
+          -- is already past the comment
+          return col > 0 and node_at(col - 1) or node_at(col)
+        end)
+        if not ok or not node then return { 'lsp', 'snippets', 'path' } end
+        while node do
+          local t = node:type()
+          if t:find('string') then return { 'path' } end
+          if t:find('comment') then return { 'buffer', 'path' } end
+          -- ${...} in a template literal is code
+          if t:find('interpol') or t == 'template_substitution' then break end
+          node = node:parent()
+        end
+        return { 'lsp', 'snippets' }
+      end,
+      providers = {
+        -- keywords (if, for, def) only clutter the menu
+        lsp = {
+          transform_items = function(_, items)
+            local keyword = require('blink.cmp.types').CompletionItemKind.Keyword
+            return vim.tbl_filter(function(item) return item.kind ~= keyword end, items)
+          end,
+        },
+        -- in the menu only when the trigger is typed out whole: 'fun' shows no snippets,
+        -- 'func' puts one on top, where <C-y> takes it. should_show_items, not
+        -- transform_items: it runs on every keystroke, while transform_items runs
+        -- once per context and would freeze the filter at the first letter
+        snippets = {
+          score_offset = 15,
+          should_show_items = function(ctx, items)
+            local keyword = ctx.get_keyword()
+            for _, item in ipairs(items) do
+              if item.label == keyword then return true end
+            end
+            return false
+          end,
+        },
+        buffer = { min_keyword_length = 2 }, -- in comments: no menu on the first letter
+      },
     },
 
     completion = {
