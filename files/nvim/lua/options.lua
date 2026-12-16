@@ -53,7 +53,9 @@ vim.filetype.add({
 })
 
 vim.opt.title = true
-vim.opt.titlestring = "%t"
+-- the file with the icon that the file tree and the pickers draw for it (lua/title.lua): " main.go";
+-- "[No Name]" for a buffer without a name, the tmux tab then says just "nvim" (tmux.conf)
+vim.opt.titlestring = "%{v:lua.require'title'.string()}"
 
 vim.cmd("abbr rt return")
 
