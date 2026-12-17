@@ -15,6 +15,9 @@ return {
     checkbox = { checked = { scope_highlight = "@markup.strikethrough" } },
     -- background for code blocks and inline code, no language icon and name above the block
     code = { style = "normal" },
+    -- LSP popups (hover by K) are markdown in scratch buffers: no code block background there, the float
+    -- is on the editor background and filled with it whole (plugin/colorscheme.lua)
+    overrides = { buftype = { nofile = { code = { disable_background = true } } } },
     document = off,
     heading = off,
     html = off,

@@ -30,6 +30,13 @@ return {
         -- puts them in place of its DropBarKindDir / DropBarKindFile there, the bar keeps those)
         DropBarMenuKindDir = { fg = p.morning_glory },
         DropBarMenuKindFile = { fg = p.foreground },
+        -- the floats nvim draws itself (hover by K, the diagnostic popup, the gitsigns popups): on the
+        -- editor background in a drawn frame, as the theme draws them with flat_ui = false and on its
+        -- README screenshot; by default (flat_ui) it fills them with the panel colour and paints the frame
+        -- the same colour, so the frame reads as grey stripes
+        NormalFloat = { fg = p.foreground, bg = p.background },
+        FloatBorder = { fg = p.float_border, bg = p.background },
+        FloatTitle = { fg = p.biloba_flower, bg = p.background, bold = true },
         -- the status line nvim still draws under a window with another one below it (laststatus = 0):
         -- blank (statusline in options.lua) and on the editor background, just a gap; the theme
         -- puts it on a band
