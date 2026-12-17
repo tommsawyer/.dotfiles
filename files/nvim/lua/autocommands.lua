@@ -2,20 +2,8 @@ local api = vim.api
 
 local yankGrp = api.nvim_create_augroup("YankHighlight", { clear = true })
 api.nvim_create_autocmd("TextYankPost", {
-  callback = function() vim.hl.on_yank({ higroup = "Visual" }) end,
+  callback = function() vim.hl.hl_op({ higroup = "Visual" }) end,
   group = yankGrp,
-})
-
--- reload files changed on disk (e.g. by an agent in another pane)
-local reloadGrp = api.nvim_create_augroup("AutoReload", { clear = true })
-api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
-  callback = function()
-    -- checktime errors out in the cmdline window (q:) and in cmdline mode
-    if vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
-      vim.cmd("checktime")
-    end
-  end,
-  group = reloadGrp,
 })
 
 -- plain `nvim` in a project opens the file edited there last (from shada oldfiles)
